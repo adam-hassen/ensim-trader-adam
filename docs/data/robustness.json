@@ -1,0 +1,39 @@
+{
+  "n_markets": 300,
+  "ticks_history": 400,
+  "ticks_trading": 400,
+  "rows": [
+    {
+      "strategy": "Do nothing",
+      "median_return_pct": 3.7,
+      "worst10_return_pct": -16.4,
+      "beats_do_nothing_pct": null,
+      "median_drawdown_pct": 21.8,
+      "worst10_drawdown_pct": 30.8
+    },
+    {
+      "strategy": "Momentum 5 ticks",
+      "median_return_pct": 0.2,
+      "worst10_return_pct": -48.0,
+      "beats_do_nothing_pct": 45,
+      "median_drawdown_pct": 20.3,
+      "worst10_drawdown_pct": 55.1
+    },
+    {
+      "strategy": "Single EMA30 (v1)",
+      "median_return_pct": 56.0,
+      "worst10_return_pct": -11.2,
+      "beats_do_nothing_pct": 84,
+      "median_drawdown_pct": 14.6,
+      "worst10_drawdown_pct": 25.4
+    },
+    {
+      "strategy": "3 EMAs 15/30/60 (mine)",
+      "median_return_pct": 65.0,
+      "worst10_return_pct": -6.7,
+      "beats_do_nothing_pct": 88,
+      "median_drawdown_pct": 14.2,
+      "worst10_drawdown_pct": 22.8
+    }
+  ]
+}
