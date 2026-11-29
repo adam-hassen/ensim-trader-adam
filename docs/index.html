@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENSIM Trade Center — mon dashboard de décision</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1c2430;--mut:#6b7686;--me:#1b6ef3;--rb:#2a9d5c;--rs:#d6483b;--rt:#9aa3b0;--hold:#e0a100}
+  *{box-sizing:border-box} body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:18px 24px;background:#111a2b;color:#fff} header h1{margin:0;font-size:19px} header p{margin:4px 0 0;color:#aab4c5}
+  main{max-width:1150px;margin:0 auto;padding:18px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .tile,.card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 1px 3px #0001}
+  .tile b{display:block;font-size:24px;margin-top:2px} .tile span{color:var(--mut);font-size:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px} @media(max-width:850px){.grid{grid-template-columns:1fr}}
+  .card h2{margin:0 0 2px;font-size:15px} .card p.q{margin:0 0 8px;color:var(--mut);font-size:12px}
+  .full{grid-column:1/-1} canvas{max-height:280px} .note{color:var(--mut);font-size:12px;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:12px} th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #eef0f3;vertical-align:top}
+  th{color:var(--mut);font-weight:600} .pos{color:var(--rb)} .neg{color:var(--rs)}
+  select{padding:3px 6px} .sig{display:flex;gap:10px;margin:6px 0 10px;flex-wrap:wrap}
+  .pill{padding:6px 10px;border-radius:8px;background:#eef2fb;font-size:12px} .pill b{font-size:15px}
+</style></head>
+<body>
+<header><h1>ENSIM Trade Center — dashboard de décision</h1>
+<p id="sub">Chargement…</p></header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid">
+    <section class="card full"><h2>1 · Performance — ma valeur totale vs les 3 traders de référence</h2>
+      <p class="q">Est-ce que je fais mieux que le hasard (trader / acheteur / vendeur aléatoire) ?</p>
+      <canvas id="perf"></canvas><div class="note" id="perfNote"></div></section>
+    <section class="card"><h2>2 · Risque — drawdown (% sous le plus haut)</h2>
+      <p class="q">Un gain élevé est-il obtenu avec de gros « trous » ?</p><canvas id="risk"></canvas><div class="note" id="riskNote"></div></section>
+    <section class="card"><h2>Backtest de ma stratégie vs ne rien faire</h2>
+      <p class="q">Rejeu sur tout l'historique, avec le vrai décalage (décision prise sur les prix jusqu'à t-1, exécutée au prix t). Optimiste : stratégie choisie en regardant ces mêmes données.</p><canvas id="bt"></canvas></section>
+    <section class="card full"><h2>Robustesse — ma stratégie sur des marchés que je n'ai jamais vus</h2>
+      <p class="q">Le backtest rejoue un seul historique (celui qui m'a servi à choisir) : il est optimiste. Ici, des centaines de marchés simulés avec la formule de prix de l'organisateur et des paramètres cachés tirés au hasard (<code>scripts/robustness.py</code>).</p>
+      <table id="rob"><thead><tr><th>Stratégie</th><th>Rendement médian</th><th>Rendement des 10 % pires marchés</th><th>Bat « ne rien faire »</th><th>Drawdown médian</th><th>Drawdown des 10 % pires</th></tr></thead><tbody></tbody></table>
+      <div class="note" id="robNote"></div></section>
+    <section class="card full"><h2>3 · Signal par produit — prix, valeurs normales (EMA 15/30/60) et écart</h2>
+      <p class="q">Le signal vend quand le prix est au-dessus de ses EMA et achète quand il est dessous (moyenne des trois horizons).
+        Produit : <select id="prod"></select></p>
+      <div class="sig" id="sig"></div>
+      <canvas id="price"></canvas></section>
+    <section class="card full"><h2>4 · Journal des décisions</h2>
+      <p class="q">Ce que j'ai décidé à chaque tour, et pourquoi (les plus récents d'abord).</p>
+      <div style="max-height:340px;overflow:auto"><table id="log"><thead><tr><th>t</th><th>Heure (UTC)</th><th>A</th><th>B</th><th>C</th><th>Cash</th><th>Raison</th></tr></thead><tbody></tbody></table></div></section>
+  </div>
+</main>
+<script>
+const J = (u) => fetch(u + '?_=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+const MARKET = "https://raw.githubusercontent.com/exofri/ensim-trade-center/refs/heads/main/docs/data/market.json";
+const C = {me:'#1b6ef3', random_buyer:'#2a9d5c', random_seller:'#d6483b', random_trader:'#9aa3b0', hold:'#e0a100'};
+const pct = (x) => (x >= 0 ? '+' : '') + x.toFixed(1) + '%';
+const ema = (a, span) => { const k = 2/(span+1); let e = a[0]; return a.map(x => (e = k*x + (1-k)*e)); };
+const dd = (v) => { let pk = -Infinity; return v.map(x => { pk = Math.max(pk, x); return (x/pk - 1)*100; }); };
+const sd = (a) => { const m = a.reduce((s,x)=>s+x,0)/a.length; return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/a.length); };
+const charts = {};
+function draw(id, cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+const line = (label, data, color, extra={}) => ({label, data, borderColor:color, backgroundColor:color, pointRadius:0, borderWidth:2, tension:.15, ...extra});
+
+(async () => {
+  const [cfg, market, perf, bt, sigs, log, rob] = await Promise.all([J('data/config.json'), J(MARKET), J('data/performance.json'), J('data/backtest.json'), J('data/signals.json'), J('data/decision_log.json'), J('data/robustness.json')]);
+  const spans = cfg?.ema_spans || [15, 30, 60];
+  document.getElementById('sub').textContent = `Trader : ${cfg?.trader_id ?? '?'}${cfg && cfg.registered === false ? ' (pas encore inscrit par l\'organisateur : décision = 0)' : ''} · signal : mean-reversion autour de 3 EMA (${spans.join('/')}) · mis à jour ${sigs?.timestamp ?? '—'}`;
+  if (rob) {
+    const v = x => x == null ? '—' : x + ' %';
+    document.querySelector('#rob tbody').innerHTML = rob.rows.map(r => `<tr${r.strategy.includes('mine') ? ' style="font-weight:600"' : ''}><td>${r.strategy.replace('(mine)', '(ma stratégie)').replace('Do nothing', 'Ne rien faire')}</td><td>${v(r.median_return_pct)}</td><td>${v(r.worst10_return_pct)}</td><td>${v(r.beats_do_nothing_pct)}</td><td>${v(r.median_drawdown_pct)}</td><td>${v(r.worst10_drawdown_pct)}</td></tr>`).join('');
+    document.getElementById('robNote').textContent = `${rob.n_markets} marchés simulés · ${rob.ticks_history} ticks d'historique observable puis ${rob.ticks_trading} ticks de jeu, départ 1000 de cash + 1000 unités.`;
+  }
+
+  // ---- tuiles ----
+  const last = perf?.length ? perf[perf.length-1] : null, first = perf?.length ? perf[0] : null;
+  const tiles = [];
+  if (last && last.me != null) {
+    tiles.push(['Valeur totale', last.me.toFixed(0), 'cash + stock valorisé']);
+    tiles.push(['Rang', `${last.rank ?? '?'} / ${last.n_traders}`, 'classement organisateur']);
+    const best = Math.max(last.random_trader, last.random_buyer, last.random_seller);
+    tiles.push(['vs meilleur baseline', pct((last.me/best-1)*100), 'écart de valeur totale']);
+    if (perf.length > 2) { const v = dd(perf.map(r => r.me)); tiles.push(['Drawdown max', Math.min(...v).toFixed(1)+'%', 'depuis le début du suivi']); }
+  }
+  if (bt) { const r = bt.rows[bt.rows.length-1]; tiles.push(['Backtest stratégie', pct((r.strategy/bt.start_value-1)*100), `vs ne rien faire ${pct((r.hold/bt.start_value-1)*100)}`]); }
+  document.getElementById('tiles').innerHTML = tiles.map(([a,b,c]) => `<div class="tile"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('') || '<div class="tile">Pas encore de données : lance le workflow « Auto decide ».</div>';
+
+  // ---- 1. performance ----
+  if (perf && perf.length > 1) {
+    const L = perf.map(r => r.t);
+    draw('perf', {type:'line', data:{labels:L, datasets:[
+      line('Moi', perf.map(r=>r.me), C.me, {borderWidth:3}),
+      line('Trader aléatoire', perf.map(r=>r.random_trader), C.random_trader),
+      line('Acheteur aléatoire', perf.map(r=>r.random_buyer), C.random_buyer),
+      line('Vendeur aléatoire', perf.map(r=>r.random_seller), C.random_seller)]},
+      options:{scales:{x:{title:{display:true,text:'tick'}},y:{title:{display:true,text:'valeur totale'}}}}});
+    document.getElementById('perfNote').textContent = `Suivi depuis le tick ${first.t} (un point par exécution du workflow).`;
+  } else document.getElementById('perfNote').textContent = 'Historique de performance en cours de constitution : chaque exécution du workflow ajoute un point. En attendant, voir le backtest.';
+
+  // ---- 2. risque ----
+  const rk = perf && perf.length > 2 ? {x:perf.map(r=>r.t), v:dd(perf.map(r=>r.me)), name:'Moi (réel)'} : bt ? {x:bt.rows.map(r=>r.t), v:dd(bt.rows.map(r=>r.strategy)), name:'Stratégie (backtest)'} : null;
+  if (rk) {
+    const ds = [line(rk.name, rk.v, C.me, {fill:true, backgroundColor:'#1b6ef322'})];
+    if (bt && rk.name.includes('backtest')) ds.push(line('Ne rien faire', dd(bt.rows.map(r=>r.hold)), C.hold));
+    draw('risk', {type:'line', data:{labels:rk.x, datasets:ds}, options:{scales:{y:{title:{display:true,text:'% sous le plus haut'}}}}});
+    const rets = rk.v.length > 2 ? null : null;
+    const series = (perf && perf.length > 2) ? perf.map(r=>r.me) : bt.rows.map(r=>r.strategy);
+    const r = series.slice(1).map((v,i) => v/series[i]-1);
+    document.getElementById('riskNote').textContent = `Drawdown max ${Math.min(...rk.v).toFixed(1)}% · volatilité par tick ${(sd(r)*100).toFixed(2)}% (${rk.name}).`;
+  }
+  if (bt) draw('bt', {type:'line', data:{labels:bt.rows.map(r=>r.t), datasets:[line('Ma stratégie', bt.rows.map(r=>r.strategy), C.me), line('Ne rien faire', bt.rows.map(r=>r.hold), C.hold)]}, options:{scales:{y:{title:{display:true,text:'valeur totale'}}}}});
+
+  // ---- 3. signal par produit ----
+  if (market) {
+    const sel = document.getElementById('prod');
+    sel.innerHTML = market.products.map(p => `<option>${p}</option>`).join('');
+    const show = () => {
+      const p = sel.value, px = market.history.map(r => r[p]), t = market.history.map(r => r.t);
+      const cols = ['#e0a100', '#8a5cf6', '#2a9d5c'];
+      draw('price', {type:'line', data:{labels:t, datasets:[line(`Prix ${p}`, px, C.me), ...spans.map((s, i) => line(`EMA${s}`, ema(px, s), cols[i % 3], {borderDash:[5,4], borderWidth:1.5}))]}, options:{scales:{x:{title:{display:true,text:'tick'}}}}});
+      const s = sigs?.signals?.[p];
+      document.getElementById('sig').innerHTML = s ? [`Prix <b>${s.price.toFixed(3)}</b>`, ...spans.map(sp => { const d = s.deviation_pct?.[sp]; return `Écart EMA${sp} <b class="${d>0?'neg':'pos'}">${d == null ? '—' : pct(d)}</b>`; }), `Signal brut <b>${s.raw}</b>`, `Décision envoyée <b>${s.final}</b>`].map(x=>`<div class="pill">${x}</div>`).join('') : '';
+    };
+    sel.onchange = show; show();
+  }
+
+  // ---- 4. journal ----
+  const tb = document.querySelector('#log tbody');
+  tb.innerHTML = (log || []).slice().reverse().slice(0, 150).map(r => {
+    const f = v => `<span class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${v}</span>`;
+    return `<tr><td>${r.t}</td><td>${r.timestamp.replace('T',' ').replace('Z','')}</td><td>${f(r.decision.A)}</td><td>${f(r.decision.B)}</td><td>${f(r.decision.C)}</td><td>${r.money}</td><td>${r.reason}</td></tr>`;
+  }).join('') || '<tr><td colspan="7">Journal vide : il se remplit à chaque exécution du workflow.</td></tr>';
+})();
+</script></body></html>

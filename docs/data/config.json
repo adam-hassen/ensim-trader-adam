@@ -1,0 +1,15 @@
+{
+  "trader_id": "adamhassen",
+  "registered": false,
+  "ema_spans": [
+    15,
+    30,
+    60
+  ],
+  "scale": 10.0,
+  "products": [
+    "A",
+    "B",
+    "C"
+  ]
+}
