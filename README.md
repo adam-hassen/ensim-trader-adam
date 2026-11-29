@@ -46,5 +46,3 @@ python3 scripts/robustness.py         # refait le test de robustesse (~10 s)
 python3 -m http.server 8000 -d docs   # dashboard sur http://localhost:8000
 ```
 
-Tant que l'organisateur ne m'a pas inscrit, il n'existe pas de fichier d'avoirs pour moi : le
-script écrit alors une décision à 0 (attente) et construit quand même le dashboard.
