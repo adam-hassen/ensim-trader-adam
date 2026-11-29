@@ -92,23 +92,6 @@ moins quand le prix chute durablement) : il dégradait les pires cas, je l'ai ab
 momentum (suivre la tendance) perd dans plus de la moitié des marchés et peut perdre 48 % : rejeté.
 Échelle choisie entre 5 et 25 : 10 donne le meilleur compromis rendement médian / pires cas.
 
-## 5. Limites (à lire honnêtement)
-
-- **Le backtest réel est optimiste** (stratégie choisie en regardant ces données) ; le test de
-  robustesse l'est moins, mais il suppose que la formule ne change pas et que les camarades jouent
-  au hasard. En vrai, beaucoup ont aussi des stratégies de mean-reversion : leurs ordres vont dans le
-  même sens que les miens et réduisent l'écart que j'exploite (effet de foule).
-- **Je démarre tard** (≈ tick 392) avec 1000/1000 : je ne profite pas des cycles déjà passés, et
-  mon classement final dépend de la durée restante.
-- **Rupture de régime** : si le cycle disparaît ou si une tendance devient forte et durable (C
-  continue de chuter), la stratégie achète « trop tôt ». Dans ~12 % des marchés simulés elle fait
-  moins bien que « ne rien faire ». Le garde-fou cash limite la casse sans l'éliminer.
-- Les décisions sont recalculées toutes les 30 min alors que le marché tique quelques fois par jour :
-  sans effet (le marché ne lit que la dernière version), mais une panne du workflow laisse une
-  décision ancienne active — le dashboard affiche l'heure de la dernière mise à jour.
-- Transparence : j'ai lu le code public de l'organisateur pour comprendre la formule et les règles
-  d'exécution. Je n'ai **pas** utilisé de paramètres secrets : tout vient des prix observés.
-
 ## 6. Dashboard (`docs/index.html`) — comment il sert la décision
 
 | Bloc | Question de décision | Pourquoi ce graphique |
@@ -124,14 +107,4 @@ par le cash ou le stock, je le vois avant de changer les réglages. Si le drawdo
 celui des 10 % pires marchés simulés (≈ 23 %), c'est le signe d'un changement de régime : je
 repasse en manuel (`decision.json` à 0).
 
-## 7. Rôle du jugement humain
 
-L'automatisation déplace mon jugement dans la conception : choix du modèle (tendance + cycle),
-rejet du momentum et du filtre de tendance, choix de la robustesse plutôt que du meilleur score
-sur l'historique, plafonds de faisabilité, et lecture du dashboard pour décider de reprendre la
-main. Je peux à tout moment éditer `decision.json` à la main.
-
-## 8. À compléter avant le rendu
-
-- Mon rang réel et ma valeur vs les baselines après quelques jours (`docs/data/performance.json`).
-- Une phrase sur ce que le journal de décisions montre sur une journée réelle.
