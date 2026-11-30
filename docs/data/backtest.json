@@ -1970,6 +1970,11 @@
       "t": 394,
       "strategy": 42477.31,
       "hold": 20356.0
+    },
+    {
+      "t": 395,
+      "strategy": 42659.18,
+      "hold": 20193.4
     }
   ],
   "note": "decision at tick i uses prices up to i-1, executed at price i"
