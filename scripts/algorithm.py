@@ -255,6 +255,15 @@ def main():
                           "horizon_ticks": fit.get("horizon"),
                           "expected_price": round(fit["expected"], 4) if "expected" in fit else None},
                       "raw": round(raw, 3), "final": final}
+        if fit and len(prices) >= 40:
+            # the fitted cycle over the last 150 ticks + its forecast, for the dashboard chart
+            show = min(150, fit["n"])
+            w = 2 * math.pi / fit["period"]
+            tt = np.arange(fit["n"] - show, fit["n"] + int(max(2, fit["period"] / 8)), dtype=float)
+            sn, cs = np.sin(w * tt), np.cos(w * tt)
+            curve = np.column_stack([np.ones(len(tt)), tt, sn, cs, tt * sn, tt * cs]) @ fit["coef"]
+            signals[p]["model_curve"] = {"t_last": t, "fit": [round(float(v), 4) for v in curve[:show]],
+                                         "forecast": [round(float(v), 4) for v in curve[show - 1:]]}
         avg_dev = sum(dev.values()) / len(dev)
         word = "au-dessus" if avg_dev > 0 else "en dessous"
         act = "vente" if final < 0 else "achat" if final > 0 else "attente"
