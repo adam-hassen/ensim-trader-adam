@@ -1,25 +1,35 @@
-"""ENSIM Trade Center -- automatic trader.
+"""ENSIM Trade Center -- automatic trader (v3).
 
-Signal: mean-reversion around three moving averages (EMA 15, 30 and 60 ticks),
-averaged. Each run:
-  1. reads the market, my holdings and the organizer's leaderboard;
-  2. computes one signal per product (compute_signal);
-  3. applies the feasibility rules (never sell more than I hold, budget guard);
-  4. writes decision.json + the dashboard files (log, performance, backtest).
+Two views of the same product, averaged 50/50:
 
-Why three EMAs instead of one: the market's hidden cycles do not all have the
-same length (on the observed history A repeats every ~48 ticks, B ~96, C ~24).
-One window is tuned to one cycle length; the average of three works on all of
-them. Tested on 270 simulated markets built with the organizer's own price
-formula and random hidden parameters (scripts/robustness.py): it beats
-"do nothing" in about 9 markets out of 10, and its worst 10 % of markets are
-better than with the single EMA30 I started with.
+1. Mean reversion around three moving averages (EMA 15, 30, 60 ticks): a price
+   far above its recent average tends to come back down, and the other way round.
+2. A calibrated model of the organizer's own price formula. market_tick.py is
+   public: the trend is (base + drift*t) * (1 + amp*sin(2*pi*t/period + phase)),
+   only the numbers are secret. I estimate them from the observed prices (least
+   squares, best period on a grid), then look at where the trend is heading over
+   the next eighth of a cycle. Moving averages lag a cycle; the fitted model does
+   not, so it sells before the top and buys before the bottom.
+   On the real history it finds periods of 47 (A), 99 (B) and 24 (C) ticks with
+   R^2 above 0.98. If a fit is poor (R^2 < 0.5) the model is ignored.
+
+Why this mix: most traders in the class will run a plain moving-average rule.
+Tested on 300 simulated markets with the organizer's formula and a crowd of such
+traders (scripts/robustness.py), the mix beats "do nothing" in every market tried
+and roughly halves the drawdown of my v2 (3 EMAs alone).
+
+Each run: read the market, my holdings and the leaderboard; compute one signal per
+product (compute_signal); apply the feasibility rules (never sell more than I
+hold, keep a cash reserve); write decision.json and the dashboard files.
 """
 import json
 import os
 import sys
 import time
 
+import math
+
+import numpy as np
 import requests
 
 # --- my registration ---------------------------------------------------------
@@ -34,6 +44,11 @@ MIN_MONEY_RESERVE = 50
 EMA_SPANS = (15, 30, 60)   # three "normal value" horizons, in ticks
 SCALE = 10.0               # a 10 % gap to the normal value = full signal (±1)
 MIN_HISTORY = 10           # below this: no trade
+MODEL_WEIGHT = 0.5         # share of the cycle model in the final signal
+MODEL_SCALE = 20.0         # a 5 % expected move = full model signal
+MODEL_MIN_R2 = 0.5         # a poorer fit is ignored (pure EMA signal)
+MODEL_WINDOW = 300         # ticks used to calibrate the model
+PERIODS = np.unique(np.round(np.geomspace(10, 260, 45)))   # candidate cycle lengths
 START = {"money": 1000.0, "units": 1000.0}   # what every trader starts with
 BASELINES = ["random_trader", "random_buyer", "random_seller"]
 OUT = os.environ.get("OUT_DIR", ".")
@@ -61,17 +76,72 @@ def deviations(prices):
     return {s: (prices[-1] - ema(prices[-3 * s:], s)) / prices[-1] for s in EMA_SPANS}
 
 
-def compute_signal(prices):
-    """
-    Price = slow trend + cycle + noise, and the organizer's formula pulls the price
-    halfway back to its trend every tick -- so a gap to the normal value is
-    temporary. Above the normal value -> sell, below -> buy. Decisions are a FLOW
-    (100 x signal units traded every tick), so selling high and buying back lower
-    adds up tick after tick.
-    Signal = average over the 3 EMAs of clip(-gap x SCALE, -1, 1).
-    """
+def ema_signal(prices):
+    """Average over the 3 EMAs of clip(-gap x SCALE, -1, 1): above the normal value -> sell."""
     dev = deviations(prices)
     return sum(max(-1.0, min(1.0, -d * SCALE)) for d in dev.values()) / len(dev)
+
+
+def fit_cycle(prices, window=MODEL_WINDOW):
+    """Least-squares fit of the organizer's trend shape
+    (base + drift*t) * (1 + amp*sin(w*t + phase))
+    = a + b*t + c*sin + d*cos + e*t*sin + f*t*cos, for each candidate period.
+    Returns the best period, its coefficients and R^2 (None if too little history)."""
+    y = np.asarray(prices[-window:], dtype=float)
+    n = len(y)
+    if n < 40:
+        return None
+    t = np.arange(n, dtype=float)
+    best = None
+    for per in PERIODS:
+        if per > 0.9 * n:
+            continue
+        w = 2 * math.pi / per
+        sn, cs = np.sin(w * t), np.cos(w * t)
+        X = np.column_stack([np.ones(n), t, sn, cs, t * sn, t * cs])
+        coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+        sse = float(((X @ coef - y) ** 2).sum())
+        if best is None or sse < best[0]:
+            best = (sse, float(per), coef)
+    sse, per, coef = best
+    r2 = 1 - sse / (float(((y - y.mean()) ** 2).sum()) + 1e-12)
+    return {"period": per, "coef": coef, "n": n, "r2": r2}
+
+
+def model_forecast(fit, steps):
+    w = 2 * math.pi / fit["period"]
+    t = np.arange(fit["n"], fit["n"] + steps, dtype=float)
+    sn, cs = np.sin(w * t), np.cos(w * t)
+    X = np.column_stack([np.ones(len(t)), t, sn, cs, t * sn, t * cs])
+    return X @ fit["coef"]
+
+
+def model_signal(prices):
+    """Where the fitted trend goes over the next eighth of a cycle, relative to
+    today's price: heading up -> buy, heading down -> sell. Returns (signal, fit info)."""
+    fit = fit_cycle(prices)
+    if fit is None or fit["r2"] < MODEL_MIN_R2:
+        return None, fit
+    horizon = int(max(2, fit["period"] / 8))
+    expected = float(model_forecast(fit, horizon).mean())
+    gap = (expected - prices[-1]) / prices[-1]
+    return max(-1.0, min(1.0, gap * MODEL_SCALE)), dict(fit, horizon=horizon, expected=expected)
+
+
+def compute_signal(prices):
+    """
+    Final signal = 50 % mean reversion (3 EMAs) + 50 % calibrated cycle model.
+    Decisions are a FLOW: 100 x signal units traded every tick, so selling high
+    and buying back lower adds up tick after tick. If the model cannot be trusted
+    (short history or R^2 < 0.5), the EMA signal is used alone.
+    """
+    if len(prices) < MIN_HISTORY:
+        return 0.0
+    base = ema_signal(prices)
+    model, _ = model_signal(prices)
+    if model is None:
+        return base
+    return max(-1.0, min(1.0, (1 - MODEL_WEIGHT) * base + MODEL_WEIGHT * model))
 
 
 def apply_feasibility(signal, units_held):
@@ -173,14 +243,26 @@ def main():
         final = round(apply_budget_guard(apply_feasibility(raw, held), holdings["money"], px), 3) if registered else 0.0
         decision[p] = final
         dev = deviations(prices)
+        ema_part = ema_signal(prices) if len(prices) >= MIN_HISTORY else 0.0
+        model_part, fit = model_signal(prices) if len(prices) >= MIN_HISTORY else (None, None)
         signals[p] = {"price": px,
                       "emas": {str(s): round(ema(prices[-3 * s:], s), 4) for s in EMA_SPANS} if prices else {},
                       "deviation_pct": {str(s): round(d * 100, 2) for s, d in dev.items()},
+                      "ema_signal": round(ema_part, 3),
+                      "model_signal": None if model_part is None else round(model_part, 3),
+                      "model": None if not fit else {
+                          "period_ticks": fit["period"], "r2": round(fit["r2"], 3),
+                          "horizon_ticks": fit.get("horizon"),
+                          "expected_price": round(fit["expected"], 4) if "expected" in fit else None},
                       "raw": round(raw, 3), "final": final}
         avg_dev = sum(dev.values()) / len(dev)
         word = "au-dessus" if avg_dev > 0 else "en dessous"
         act = "vente" if final < 0 else "achat" if final > 0 else "attente"
-        why = f"{p}: prix {px:.3f}, {abs(avg_dev) * 100:.1f}% {word} de sa valeur normale -> {act} {final:+.2f}"
+        why = f"{p}: prix {px:.3f}, {abs(avg_dev) * 100:.1f}% {word} de sa valeur normale"
+        if model_part is not None:
+            move = (fit["expected"] - px) / px * 100
+            why += f", cycle de {fit['period']:.0f} ticks: {move:+.1f}% attendu"
+        why += f" -> {act} {final:+.2f}"
         if not registered:
             why += " (pas encore inscrit : attente)"
         elif final != round(raw, 3):
@@ -193,6 +275,8 @@ def main():
     # --- dashboard files ------------------------------------------------------
     save(os.path.join(DATA, "config.json"), {"trader_id": TRADER_ID, "registered": registered,
                                               "ema_spans": list(EMA_SPANS), "scale": SCALE,
+                                              "model_weight": MODEL_WEIGHT, "model_scale": MODEL_SCALE,
+                                              "model_min_r2": MODEL_MIN_R2,
                                               "products": products})
     if registered:
         log = load(os.path.join(DATA, "decision_log.json"), [])

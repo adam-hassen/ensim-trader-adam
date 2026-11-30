@@ -34,11 +34,11 @@
     <section class="card"><h2>Backtest de ma stratégie vs ne rien faire</h2>
       <p class="q">Rejeu sur tout l'historique, avec le vrai décalage (décision prise sur les prix jusqu'à t-1, exécutée au prix t). Optimiste : stratégie choisie en regardant ces mêmes données.</p><canvas id="bt"></canvas></section>
     <section class="card full"><h2>Robustesse — ma stratégie sur des marchés que je n'ai jamais vus</h2>
-      <p class="q">Le backtest rejoue un seul historique (celui qui m'a servi à choisir) : il est optimiste. Ici, des centaines de marchés simulés avec la formule de prix de l'organisateur et des paramètres cachés tirés au hasard (<code>scripts/robustness.py</code>).</p>
+      <p class="q">Le backtest rejoue un seul historique (celui qui m'a servi à choisir) : il est optimiste. Ici, des centaines de marchés simulés avec la formule de prix de l'organisateur, des paramètres cachés tirés au hasard et une classe de 20 traders dont une bonne partie utilise la même règle de moyennes mobiles (<code>scripts/robustness.py</code>).</p>
       <table id="rob"><thead><tr><th>Stratégie</th><th>Rendement médian</th><th>Rendement des 10 % pires marchés</th><th>Bat « ne rien faire »</th><th>Drawdown médian</th><th>Drawdown des 10 % pires</th></tr></thead><tbody></tbody></table>
       <div class="note" id="robNote"></div></section>
-    <section class="card full"><h2>3 · Signal par produit — prix, valeurs normales (EMA 15/30/60) et écart</h2>
-      <p class="q">Le signal vend quand le prix est au-dessus de ses EMA et achète quand il est dessous (moyenne des trois horizons).
+    <section class="card full"><h2>3 · Signal par produit — prix, valeurs normales (EMA 15/30/60) et modèle de cycle</h2>
+      <p class="q">Moitié du signal : vendre quand le prix est au-dessus de ses EMA, acheter quand il est dessous. Autre moitié : le modèle de cycle (la formule de l'organisateur, recalibrée sur les prix) dit où va la tendance d'ici 1/8 de cycle.
         Produit : <select id="prod"></select></p>
       <div class="sig" id="sig"></div>
       <canvas id="price"></canvas></section>
@@ -62,11 +62,11 @@ const line = (label, data, color, extra={}) => ({label, data, borderColor:color,
 (async () => {
   const [cfg, market, perf, bt, sigs, log, rob] = await Promise.all([J('data/config.json'), J(MARKET), J('data/performance.json'), J('data/backtest.json'), J('data/signals.json'), J('data/decision_log.json'), J('data/robustness.json')]);
   const spans = cfg?.ema_spans || [15, 30, 60];
-  document.getElementById('sub').textContent = `Trader : ${cfg?.trader_id ?? '?'}${cfg && cfg.registered === false ? ' (pas encore inscrit par l\'organisateur : décision = 0)' : ''} · signal : mean-reversion autour de 3 EMA (${spans.join('/')}) · mis à jour ${sigs?.timestamp ?? '—'}`;
+  document.getElementById('sub').textContent = `Trader : ${cfg?.trader_id ?? '?'}${cfg && cfg.registered === false ? ' (pas encore inscrit par l\'organisateur : décision = 0)' : ''} · signal : 50 % retour à la moyenne (EMA ${spans.join('/')}) + 50 % modèle de cycle calibré · mis à jour ${sigs?.timestamp ?? '—'}`;
   if (rob) {
     const v = x => x == null ? '—' : x + ' %';
-    document.querySelector('#rob tbody').innerHTML = rob.rows.map(r => `<tr${r.strategy.includes('mine') ? ' style="font-weight:600"' : ''}><td>${r.strategy.replace('(mine)', '(ma stratégie)').replace('Do nothing', 'Ne rien faire')}</td><td>${v(r.median_return_pct)}</td><td>${v(r.worst10_return_pct)}</td><td>${v(r.beats_do_nothing_pct)}</td><td>${v(r.median_drawdown_pct)}</td><td>${v(r.worst10_drawdown_pct)}</td></tr>`).join('');
-    document.getElementById('robNote').textContent = `${rob.n_markets} marchés simulés · ${rob.ticks_history} ticks d'historique observable puis ${rob.ticks_trading} ticks de jeu, départ 1000 de cash + 1000 unités.`;
+    document.querySelector('#rob tbody').innerHTML = rob.rows.map(r => `<tr${r.strategy.includes('mine') ? ' style="font-weight:600"' : ''}><td>${r.strategy.replace(', mine)', ', ma stratégie)').replace('(mine)', '(ma stratégie)').replace('Do nothing', 'Ne rien faire').replace('EMA + cycle model', 'EMA + modèle de cycle')}</td><td>${v(r.median_return_pct)}</td><td>${v(r.worst10_return_pct)}</td><td>${v(r.beats_do_nothing_pct)}</td><td>${v(r.median_drawdown_pct)}</td><td>${v(r.worst10_drawdown_pct)}</td></tr>`).join('');
+    document.getElementById('robNote').textContent = `${rob.n_markets} marchés simulés · ${rob.ticks_history} ticks d'historique observable puis ${rob.ticks_trading} ticks de jeu, départ 1000 de cash + 1000 unités${rob.crowd ? ' · classe simulée : ' + rob.crowd : ''}.`;
   }
 
   // ---- tuiles ----
@@ -116,7 +116,7 @@ const line = (label, data, color, extra={}) => ({label, data, borderColor:color,
       const cols = ['#e0a100', '#8a5cf6', '#2a9d5c'];
       draw('price', {type:'line', data:{labels:t, datasets:[line(`Prix ${p}`, px, C.me), ...spans.map((s, i) => line(`EMA${s}`, ema(px, s), cols[i % 3], {borderDash:[5,4], borderWidth:1.5}))]}, options:{scales:{x:{title:{display:true,text:'tick'}}}}});
       const s = sigs?.signals?.[p];
-      document.getElementById('sig').innerHTML = s ? [`Prix <b>${s.price.toFixed(3)}</b>`, ...spans.map(sp => { const d = s.deviation_pct?.[sp]; return `Écart EMA${sp} <b class="${d>0?'neg':'pos'}">${d == null ? '—' : pct(d)}</b>`; }), `Signal brut <b>${s.raw}</b>`, `Décision envoyée <b>${s.final}</b>`].map(x=>`<div class="pill">${x}</div>`).join('') : '';
+      document.getElementById('sig').innerHTML = s ? [`Prix <b>${s.price.toFixed(3)}</b>`, ...spans.map(sp => { const d = s.deviation_pct?.[sp]; return `Écart EMA${sp} <b class="${d>0?'neg':'pos'}">${d == null ? '—' : pct(d)}</b>`; }), `Signal EMA <b>${s.ema_signal ?? '—'}</b>`, s.model ? `Cycle détecté <b>${s.model.period_ticks} ticks</b> (R² ${s.model.r2})` : `Cycle <b>non fiable</b>`, s.model && s.model.expected_price != null ? `Tendance d'ici ${s.model.horizon_ticks} ticks <b>${s.model.expected_price.toFixed(3)}</b>` : '', `Signal modèle <b>${s.model_signal ?? '—'}</b>`, `Signal final <b>${s.raw}</b>`, `Décision envoyée <b>${s.final}</b>`].filter(Boolean).map(x=>`<div class="pill">${x}</div>`).join('') : '';
     };
     sel.onchange = show; show();
   }
