@@ -1,6 +1,6 @@
 {
   "trader_id": "adamhassen",
-  "registered": false,
+  "registered": true,
   "ema_spans": [
     15,
     30,
