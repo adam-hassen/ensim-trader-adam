@@ -200,14 +200,19 @@ def backtest(history, products):
     st = {"money": START["money"], "units": {p: START["units"] for p in products}}
     rows = []
     for i, row in enumerate(history):
+        dec = {}
         for p in products:
             seen = [r[p] for r in history[:i]]
             s = compute_signal(seen) if seen else 0.0
             s = apply_budget_guard(apply_feasibility(s, st["units"][p]), st["money"], row[p])
             execute(st, p, s, row[p])
+            dec[p] = round(s, 3)
         strat = st["money"] + sum(st["units"][p] * row[p] for p in products)
         hold = START["money"] + sum(START["units"] * row[p] for p in products)
-        rows.append({"t": row["t"], "strategy": round(strat, 2), "hold": round(hold, 2)})
+        # what the rule did and what I would hold: lets the dashboard show the trades
+        rows.append({"t": row["t"], "strategy": round(strat, 2), "hold": round(hold, 2), "dec": dec,
+                     "money": round(st["money"], 1),
+                     "value": {p: round(st["units"][p] * row[p], 1) for p in products}})
     return {"start_value": rows[0]["hold"] if rows else None, "rows": rows,
             "note": "decision at tick i uses prices up to i-1, executed at price i"}
 

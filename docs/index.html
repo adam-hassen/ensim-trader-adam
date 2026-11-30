@@ -1,196 +1,207 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carnet de bord du trader</title>
+<title>Mon trader, ENSIM Trade Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Le carnet du trader : même univers que la présentation. Encre = moi, rouge = vendre / risque,
-     bleu = acheter / modèle, gris = le hasard de l'organisateur. */
+  /* Thème clair, toujours. Sarcelle = moi, bleu = acheter, corail = vendre, gris = le hasard. */
   :root {
     color-scheme: light;
-    --page: #F4F6FA; --paper: #FFFFFF; --rule: #DCE3EE; --rule-2: #EDF1F7;
-    --ink: #16233F; --ink-2: #4B5A78; --ink-3: #7D89A3;
-    --red: #B8272C; --red-soft: #FBE9E9; --blue: #1F4FC4; --blue-soft: #E7EDFB;
-    --grey-1: #A3ACBD; --grey-2: #C5CCD8; --gold: #9A6B00; --gold-soft: #FBF1D9;
-    --radius: 14px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --page: #0F1626; --paper: #16203A; --rule: #2A3756; --rule-2: #1E2944;
-      --ink: #EEF2F8; --ink-2: #B3BED4; --ink-3: #8592AD;
-      --red: #FF7A7F; --red-soft: #3A1E26; --blue: #8EAEFF; --blue-soft: #1E2C55;
-      --grey-1: #6E7A93; --grey-2: #4C5873; --gold: #F2C15A; --gold-soft: #3A2F14;
-    }
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --page: #0F1626; --paper: #16203A; --rule: #2A3756; --rule-2: #1E2944;
-    --ink: #EEF2F8; --ink-2: #B3BED4; --ink-3: #8592AD;
-    --red: #FF7A7F; --red-soft: #3A1E26; --blue: #8EAEFF; --blue-soft: #1E2C55;
-    --grey-1: #6E7A93; --grey-2: #4C5873; --gold: #F2C15A; --gold-soft: #3A2F14;
+    --page: #F3F6F5; --card: #FFFFFF; --line: #DDE5E2; --line-2: #EDF2F0;
+    --ink: #10231F; --ink-2: #44574F; --ink-3: #7A8B85;
+    --me: #0E7C6B; --me-soft: #DDF1EC;
+    --buy: #2F5BDB; --buy-soft: #E3EAFC;
+    --sell: #D9480F; --sell-soft: #FCE8DF;
+    --rand: #A9B4B0; --rand-2: #CBD3D0;
+    --cash: #E8B931;
+    --radius: 16px;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 "Manrope", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .num { font-variant-numeric: tabular-nums; }
-  a { color: var(--blue); }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+  a { color: var(--me); }
+  :focus-visible { outline: 3px solid var(--me); outline-offset: 2px; border-radius: 6px; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3, .sora { font-family: "Sora", system-ui, sans-serif; }
 
-  header { padding: 40px 0 24px; border-bottom: 2px solid var(--ink); }
-  header .kicker { color: var(--ink-3); font-size: 14px; }
-  header h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(40px, 6vw, 68px); line-height: 1; margin: 8px 0 12px; letter-spacing: -0.01em; }
-  header .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--ink-2); font-size: 14px; }
-  header .meta b { color: var(--ink); }
-  .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
-  .status i { width: 9px; height: 9px; border-radius: 50%; background: #1E9E63; display: inline-block; }
-  .status.off i { background: var(--red); }
+  /* en-tête : le rang est la première chose qu'on voit */
+  .hero { background: var(--card); border-bottom: 1px solid var(--line); }
+  .hero .wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-top: 36px; padding-bottom: 28px; }
+  .hero .kicker { font-size: 14px; color: var(--ink-3); }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 6px 0 14px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink-2); font-size: 14px; }
+  .hero .meta b { color: var(--ink); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--me); margin-right: 6px; }
+  .dot.off { background: var(--sell); }
+  .rankbox { text-align: right; }
+  .rankbox .lab { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+  .rankbox .big { font-family: "Sora", sans-serif; font-weight: 800; font-size: clamp(64px, 10vw, 112px); line-height: .95; letter-spacing: -0.05em; color: var(--me); }
+  .rankbox .big small { font-size: .32em; letter-spacing: 0; color: var(--ink-2); font-weight: 600; }
+  .rankbox .delta { font-size: 14px; color: var(--ink-2); }
+  @media (max-width: 640px) { .hero .wrap { grid-template-columns: 1fr; } .rankbox { text-align: left; } }
 
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 28px 0 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-  .kpi { padding: 18px 20px 18px 0; }
-  .kpi + .kpi { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
   .kpi .k { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
-  .kpi .v { font-family: "Instrument Serif", Georgia, serif; font-size: 52px; line-height: 1.05; margin-top: 2px; }
-  .kpi .v small { font-family: "Manrope", sans-serif; font-size: 16px; color: var(--ink-3); font-weight: 600; }
-  .kpi .d { font-size: 13.5px; color: var(--ink-3); }
-  .up { color: #1E7A4E; } .down { color: var(--red); }
-  @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:nth-child(3) { padding-left: 0; border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); } }
-  @media (max-width: 420px) { .kpis { grid-template-columns: 1fr; } .kpi + .kpi { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); } }
+  .kpi .v { font-family: "Sora", sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+  .kpi .d { font-size: 13.5px; color: var(--ink-3); margin-top: 2px; }
+  .good { color: var(--me); } .bad { color: var(--sell); }
+  @media (max-width: 760px) { .kpis { grid-template-columns: 1fr; } }
 
-  section.block { margin-top: 44px; }
-  .bh { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 16px; }
-  .bh h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.1; margin: 0; }
-  .bh .q { color: var(--ink-2); font-size: 14.5px; max-width: 640px; margin: 4px 0 0; }
-  .card { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; min-width: 0; }
-  .grid2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-  .grid2.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (max-width: 900px) { .grid2, .grid2.even { grid-template-columns: 1fr; } }
-  .card h3 { font-size: 15.5px; margin: 0 0 2px; }
-  .card .sub { color: var(--ink-3); font-size: 13.5px; margin: 0 0 12px; }
-  .read { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--rule); font-size: 14px; color: var(--ink-2); }
+  section.block { margin-top: 48px; }
+  .bh { margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .bh h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+  .bh .q { color: var(--ink-2); font-size: 14.5px; max-width: 680px; margin: 6px 0 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; min-width: 0; }
+  .card h3 { font-size: 16px; font-weight: 700; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .card .sub { color: var(--ink-3); font-size: 13.5px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+  .grid.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stack { display: grid; gap: 16px; }
+  @media (max-width: 900px) { .grid, .grid.even { grid-template-columns: 1fr; } }
+  .read { margin-top: 14px; padding: 12px 14px; background: var(--line-2); border-radius: 10px; font-size: 14px; color: var(--ink-2); }
   .read b { color: var(--ink); }
 
-  /* classement */
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 8px 8px; border-bottom: 1px solid var(--rule-2); text-align: left; vertical-align: middle; }
-  th { font-size: 12.5px; color: var(--ink-3); font-weight: 700; }
-  td.r, th.r { text-align: right; white-space: nowrap; }
-  tr.me td { background: var(--blue-soft); font-weight: 700; }
-  tr.me td:first-child { box-shadow: inset 4px 0 0 var(--blue); }
-  tr.base td { color: var(--ink-3); }
-  .tag { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--rule-2); color: var(--ink-2); margin-left: 6px; white-space: nowrap; }
-  .tag.me { background: var(--blue); color: #fff; }
-  .lbar { display: flex; align-items: center; gap: 8px; min-width: 120px; }
-  .lbar .tr { flex: 1; height: 8px; background: var(--rule-2); border-radius: 999px; overflow: hidden; }
-  .lbar .f { height: 8px; border-radius: 999px; background: var(--grey-1); }
-  tr.me .lbar .f { background: var(--blue); }
-  .lb-wrap { max-height: 560px; overflow: auto; }
-  .rank { font-family: "Instrument Serif", Georgia, serif; font-size: 20px; }
+  /* classement en barres */
+  .lbl { display: grid; gap: 4px; max-height: 620px; overflow: auto; padding-right: 4px; }
+  .lr { display: grid; grid-template-columns: 30px minmax(110px, 190px) 1fr 70px; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 8px; font-size: 14px; }
+  .lr .n { font-family: "Sora", sans-serif; font-weight: 700; color: var(--ink-3); text-align: right; }
+  .lr .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lr .tr { height: 14px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+  .lr .f { height: 14px; border-radius: 4px; background: #9FB8B0; }
+  .lr .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .lr.rand .f { background: repeating-linear-gradient(135deg, var(--rand) 0 6px, var(--rand-2) 6px 12px); }
+  .lr.rand .nm, .lr.rand .v { color: var(--ink-3); }
+  .lr.me { background: var(--me-soft); font-weight: 700; }
+  .lr.me .f { background: var(--me); }
+  .lr.me .n { color: var(--me); }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 6px; background: var(--line-2); color: var(--ink-2); }
+  .pill.me { background: var(--me); color: #fff; }
 
   /* graphiques */
   .chart { width: 100%; height: auto; display: block; overflow: visible; }
   .chart text { font-family: "Manrope", sans-serif; font-size: 11px; fill: var(--ink-3); }
-  .chart .gl { stroke: var(--rule-2); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+  .chart .gl { stroke: var(--line-2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 0 0 10px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
   .legend i.dash { border-top-style: dashed; }
   .legend i.dot { border-top-style: dotted; border-top-width: 4px; }
-  .empty { background: var(--rule-2); color: var(--ink-2); border-radius: 10px; padding: 22px; text-align: center; font-size: 14px; }
-  #tip { position: fixed; z-index: 10; pointer-events: none; opacity: 0; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 8px 24px rgba(0,0,0,.12); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 280px; transition: opacity .08s; }
-  #tip b { font-variant-numeric: tabular-nums; }
+  .legend i.sq { width: 12px; height: 12px; border: 0; border-radius: 3px; }
+  .empty { background: var(--line-2); color: var(--ink-2); border-radius: 10px; padding: 22px; text-align: center; font-size: 14px; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; opacity: 0; background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(16,35,31,.14); border-radius: 10px; padding: 8px 11px; font-size: 13px; max-width: 280px; transition: opacity .08s; }
 
   /* produit */
   .tabs { display: flex; gap: 6px; }
-  .tabs button { font: inherit; font-weight: 700; font-size: 15px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); cursor: pointer; }
-  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .avis { display: grid; gap: 14px; }
-  .av .top { display: flex; justify-content: space-between; font-size: 14px; }
-  .av .top b { font-variant-numeric: tabular-nums; }
-  .av .axis { position: relative; height: 16px; background: var(--rule-2); border-radius: 999px; margin-top: 6px; }
+  .tabs button { font: 700 15px "Sora", sans-serif; padding: 7px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .avis { display: grid; gap: 16px; }
+  .av .top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .av .top b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .av .axis { position: relative; height: 14px; background: var(--line-2); border-radius: 999px; margin-top: 6px; }
   .av .axis .mid { position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 2px solid var(--ink-3); }
   .av .axis .bar { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
-  .av .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-top: 3px; }
   .av.final .axis { height: 22px; }
-  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
-  .fact { background: var(--page); border-radius: 10px; padding: 10px 12px; }
+  .av .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .fact { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   .fact span { display: block; font-size: 12.5px; color: var(--ink-3); }
-  .fact b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .fact b { font: 700 18px "Sora", sans-serif; }
   @media (max-width: 520px) { .facts { grid-template-columns: 1fr; } }
 
-  .log td.why { color: var(--ink-2); font-size: 13.5px; min-width: 260px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+  th { font-size: 12.5px; color: var(--ink-3); font-weight: 700; }
+  td.r, th.r { text-align: right; white-space: nowrap; }
+  tr.me td { background: var(--me-soft); font-weight: 700; }
+  .scroll { max-height: 420px; overflow: auto; }
   .dec { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .dec.s { color: var(--red); } .dec.b { color: var(--blue); }
-  footer { margin: 56px 0 40px; padding-top: 16px; border-top: 2px solid var(--ink); color: var(--ink-3); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .dec.s { color: var(--sell); } .dec.b { color: var(--buy); }
+  td.why { color: var(--ink-2); font-size: 13.5px; min-width: 260px; }
+  footer { margin: 56px 0 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="kicker">ENSIM Trade Center · TP2 Business Intelligence · Adam Hassen</div>
-  <h1>Carnet de bord du trader</h1>
-  <div class="meta">
-    <span class="status" id="status"><i></i><span>Chargement…</span></span>
-    <span>Stratégie : <b>50 % retour à la moyenne + 50 % modèle de cycle</b></span>
-    <span id="updated"></span>
-  </div>
-</header>
-
-<div class="kpis" id="kpis"></div>
-
-<section class="block" aria-labelledby="h-lb">
-  <div class="bh"><div><h2 id="h-lb">Le classement</h2><p class="q">Valeur totale de chaque trader = cash + stock au dernier prix. En gris, les trois traders au hasard de l’organisateur : les battre est l’objectif minimum.</p></div></div>
-  <div class="grid2">
-    <div class="card"><div class="lb-wrap"><table id="lb"></table></div></div>
-    <div class="card">
-      <h3>Mon rang au fil des ticks</h3><p class="sub">1 = premier. La courbe monte quand je gagne des places.</p>
-      <div id="rankChart"></div>
-      <div class="read" id="rankRead"></div>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="kicker">ENSIM Trade Center · TP2 Business Intelligence · Adam Hassen</div>
+      <h1>Mon trader automatique</h1>
+      <div class="meta">
+        <span id="status"><span class="dot"></span>Chargement…</span>
+        <span>Règle : <b>moyenne mobile + modèle de cycle, moitié-moitié</b></span>
+        <span id="updated"></span>
+      </div>
     </div>
+    <div class="rankbox"><div class="lab">Mon classement</div><div class="big" id="rankBig">—</div><div class="delta" id="rankDelta"></div></div>
   </div>
-</section>
-
-<section class="block" aria-labelledby="h-perf">
-  <div class="bh"><div><h2 id="h-perf">Ma valeur face au hasard</h2><p class="q">Ma valeur totale et celle des trois traders au hasard, depuis mon inscription. L’écart entre ma courbe et les grises, c’est ce que ma règle apporte.</p></div></div>
-  <div class="grid2 even">
-    <div class="card"><h3>Valeur totale</h3><p class="sub">Un point par tick du marché.</p><div id="perfChart"></div><div class="read" id="perfRead"></div></div>
-    <div class="card"><h3>Le risque : ma pire baisse</h3><p class="sub">Combien je suis sous mon plus haut. En rouge pointillé, le seuil où je reprends la main (−14 %, pire que 90 % des marchés simulés).</p><div id="ddChart"></div><div class="read" id="ddRead"></div></div>
-  </div>
-</section>
-
-<section class="block" aria-labelledby="h-prod">
-  <div class="bh"><div><h2 id="h-prod">Pourquoi ces décisions</h2><p class="q">Pour chaque produit : le prix, sa moyenne mobile, et le modèle de cycle avec sa prévision. À droite, les deux avis et la décision envoyée au marché.</p></div>
-    <div class="tabs" role="tablist" id="tabs"></div></div>
-  <div class="grid2">
-    <div class="card"><h3 id="prodTitle"></h3><div class="legend" id="prodLegend"></div><div id="prodChart"></div></div>
-    <div class="card">
-      <h3>Les deux avis, puis la décision</h3><p class="sub">−1 = vendre 100 unités par tick, +1 = en acheter 100.</p>
-      <div class="avis" id="avis"></div>
-      <div class="facts" id="facts" style="margin-top:16px"></div>
-      <div class="read" id="prodRead"></div>
-    </div>
-  </div>
-</section>
-
-<section class="block" aria-labelledby="h-log">
-  <div class="bh"><div><h2 id="h-log">Journal des décisions</h2><p class="q">Ce que le marché a lu à chaque tick, avec la raison en une phrase. Les plus récentes en haut.</p></div></div>
-  <div class="card"><div class="lb-wrap" style="max-height:420px"><table class="log" id="log"></table></div></div>
-</section>
-
-<section class="block" aria-labelledby="h-trust">
-  <div class="bh"><div><h2 id="h-trust">Pourquoi je fais confiance à la règle</h2><p class="q">Deux tests. Le rejeu sur le vrai passé (optimiste, car les premières versions ont été réglées dessus) et 300 marchés inconnus avec une classe qui joue la même moyenne mobile.</p></div></div>
-  <div class="grid2">
-    <div class="card"><h3>Si j’avais joué depuis le tick 1</h3><p class="sub">Ma règle actuelle rejouée sur tout l’historique, contre « ne rien faire ».</p><div class="legend"><span><i style="border-color:var(--ink)"></i>Ma règle</span><span><i class="dash" style="border-color:var(--grey-1)"></i>Ne rien faire</span></div><div id="btChart"></div><div class="read" id="btRead"></div></div>
-    <div class="card"><h3>300 marchés simulés</h3><p class="sub" id="robSub"></p><div style="overflow-x:auto"><table id="rob"></table></div><div class="read" id="robRead"></div></div>
-  </div>
-</section>
-
-<footer><span>Données : marché de l’organisateur (exofri/ensim-trade-center) et mon dossier docs/data · mis à jour à chaque passage du workflow</span><a href="https://github.com/adam-hassen/ensim-trader-adam">Code et rapport</a></footer>
 </div>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <section class="block" aria-labelledby="h-lb">
+    <div class="bh"><div><h2 id="h-lb">Le classement</h2><p class="q">Chaque barre est la valeur totale d’un trader : son cash plus son stock au dernier prix. Les barres hachurées sont les trois traders au hasard de l’organisateur, la mienne est en vert.</p></div></div>
+    <div class="grid">
+      <div class="card"><div class="lbl" id="lb"></div></div>
+      <div class="stack">
+        <div class="card"><h3>Mon rang au fil des ticks</h3><p class="sub">Plus la courbe monte, meilleure est ma place.</p><div id="rankChart"></div></div>
+        <div class="card"><h3>Ma valeur face au hasard</h3><p class="sub">Ma valeur totale (vert) et celle des trois traders au hasard (gris).</p><div id="perfChart"></div></div>
+      </div>
+    </div>
+    <div class="read" id="lbRead"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-prod">
+    <div class="bh"><div><h2 id="h-prod">Ce que fait ma règle, produit par produit</h2><p class="q">En haut, le prix et ce que la règle en pense. En bas, ce qu’elle aurait fait à chaque tick : du corail quand elle vend, du bleu quand elle achète. On voit qu’elle vend près des sommets et achète près des creux.</p></div>
+      <div class="tabs" role="tablist" id="tabs"></div></div>
+    <div class="grid">
+      <div class="card">
+        <h3 id="prodTitle"></h3>
+        <div class="legend" id="prodLegend"></div>
+        <div id="prodChart"></div>
+        <div id="decChart" style="margin-top:6px"></div>
+        <div class="legend" style="margin-top:6px"><span><i class="sq" style="background:var(--sell)"></i>vendre</span><span><i class="sq" style="background:var(--buy)"></i>acheter</span><span style="color:var(--ink-3)">hauteur = nombre d’unités par tick (100 au maximum)</span></div>
+      </div>
+      <div class="card">
+        <h3>Aujourd’hui : les deux avis, puis la décision</h3><p class="sub">−1 = vendre 100 unités par tick, +1 = en acheter 100.</p>
+        <div class="avis" id="avis"></div>
+        <div class="facts" id="facts"></div>
+        <div class="read" id="prodRead"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-hold">
+    <div class="bh"><div><h2 id="h-hold">Ce que je posséderais en jouant depuis le début</h2><p class="q">Ma règle rejouée sur tout l’historique : la valeur de ce que je possède, par morceau. Le trait gris pointillé, c’est « ne rien faire ».</p></div></div>
+    <div class="grid">
+      <div class="card"><div class="legend" id="holdLegend"></div><div id="holdChart"></div></div>
+      <div class="stack">
+        <div class="card"><h3>Le risque : ma pire baisse</h3><p class="sub">Combien je suis sous mon plus haut. Le seuil de −14 % est le moment où je reprends la main.</p><div id="ddChart"></div></div>
+        <div class="read" id="holdRead" style="margin-top:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-trust">
+    <div class="bh"><div><h2 id="h-trust">Pourquoi je fais confiance à la règle</h2><p class="q">300 marchés inventés avec la formule de l’organisateur, et une classe de 20 traders dont beaucoup jouent une simple moyenne mobile.</p></div></div>
+    <div class="grid even">
+      <div class="card"><h3>Gain médian sur 300 marchés</h3><p class="sub">La moitié des marchés font mieux, la moitié moins bien.</p><div id="robChart"></div></div>
+      <div class="card"><h3>Le détail</h3><p class="sub">« 10 % pires » : le résultat dans les marchés les plus défavorables.</p><div style="overflow-x:auto"><table id="rob"></table></div></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-log">
+    <div class="bh"><div><h2 id="h-log">Journal des décisions</h2><p class="q">Ce que le marché a lu à chaque tick, avec la raison. Les plus récentes en haut.</p></div></div>
+    <div class="card"><div class="scroll"><table id="log"></table></div></div>
+  </section>
+
+  <footer><span>Données : marché de l’organisateur (exofri/ensim-trade-center) et mon dossier docs/data, mises à jour à chaque passage du workflow</span><a href="https://github.com/adam-hassen/ensim-trader-adam">Code et rapport</a></footer>
+</main>
 <div id="tip" role="status"></div>
 
 <script>
@@ -201,175 +212,184 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fr = (v, d = 0) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const sg = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + fr(Math.abs(v), d);
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const tip = $('tip');
   const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; const r = tip.getBoundingClientRect(); let l = e.clientX + 14; if (l + r.width > innerWidth - 8) l = e.clientX - r.width - 14; tip.style.left = l + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
   const hideTip = () => tip.style.opacity = 0;
-  const BASE_NAMES = { random_trader: 'Trader au hasard', random_buyer: 'Acheteur au hasard', random_seller: 'Vendeur au hasard' };
+  const RAND = { random_trader: 'Trader au hasard', random_buyer: 'Acheteur au hasard', random_seller: 'Vendeur au hasard' };
 
-  /* petit graphique en lignes, en SVG : séries, axe des ticks, survol */
+  function scaleY(lo, hi) { if (lo === hi) { lo -= 1; hi += 1; } const pad = (hi - lo) * .08; return [lo - pad, hi + pad]; }
+  function niceTicks(a, b, k) { const span = Math.abs(b - a), raw = span / k, p = Math.pow(10, Math.floor(Math.log10(raw))); const st = [1, 2, 2.5, 5, 10].map(f => f * p).find(s => s >= raw) || p * 10; const out = []; for (let v = Math.ceil(Math.min(a, b) / st) * st; v <= Math.max(a, b) + 1e-9; v += st) out.push(+v.toFixed(10)); return [out, st]; }
+
+  /* lignes (et aires) en SVG, avec survol */
   function lineChart(el, o) {
-    const W = o.w || 560, H = o.h || 260, m = { l: 52, r: 12, t: 10, b: 26 };
-    const iw = W - m.l - m.r, ih = H - m.t - m.b;
-    const xs = o.x, n = xs.length;
-    const all = o.series.flatMap(s => s.values.filter(v => v != null)).concat(o.extraY || []);
-    if (!n || !all.length) { el.innerHTML = `<div class="empty">${o.empty || 'Pas encore assez de données.'}</div>`; return; }
-    let lo = Math.min(...all), hi = Math.max(...all); if (lo === hi) { lo -= 1; hi += 1; }
-    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
-    if (o.invert) [lo, hi] = [hi, lo];
-    const X = i => m.l + (n === 1 ? iw / 2 : i / (n - 1) * iw), Y = v => m.t + (hi - v) / (hi - lo) * ih;
-    const nice = (a, b, k) => { const st = Math.pow(10, Math.floor(Math.log10(Math.abs(b - a) / k))); const c = [1, 2, 2.5, 5, 10].map(f => f * st).find(s => Math.abs(b - a) / s <= k) || st * 10; const out = []; for (let v = Math.ceil(Math.min(a, b) / c) * c; v <= Math.max(a, b); v += c) out.push(v); return out; };
+    const W = o.w || 600, H = o.h || 240, m = { l: 54, r: 12, t: 10, b: o.noX ? 8 : 26 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, xs = o.x, n = xs.length;
+    const vals = o.series.flatMap(s => s.values.filter(v => v != null)).concat(o.extraY || []);
+    if (!n || !vals.length) { el.innerHTML = `<div class="empty">${o.empty || 'Pas encore assez de données.'}</div>`; return; }
+    let [lo, hi] = o.yRange || scaleY(Math.min(...vals), Math.max(...vals));
+    const flip = !!o.invert;
+    const X = i => m.l + (n === 1 ? iw / 2 : i / (n - 1) * iw), Y = v => flip ? m.t + (v - lo) / (hi - lo) * ih : m.t + (hi - v) / (hi - lo) * ih;
     let g = '';
-    const ticksY = nice(lo, hi, 4), stepY = ticksY.length > 1 ? Math.abs(ticksY[1] - ticksY[0]) : 1;
-    const decY = stepY >= 1 ? 0 : stepY >= 0.1 ? 1 : 2;
-    ticksY.forEach(v => { g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${o.fmtY ? o.fmtY(v) : fr(v, decY)}</text>`; });
-    const step = Math.max(1, Math.ceil(n / 6));
-    xs.forEach((x, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${x}</text>`; });
+    const [ticks, st] = niceTicks(lo, hi, 4), dec = st >= 1 ? 0 : st >= .1 ? 1 : 2;
+    ticks.forEach(v => { g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${o.fmtY ? o.fmtY(v) : fr(v, dec)}</text>`; });
+    if (!o.noX) { const step = Math.max(1, Math.ceil(n / 6)); xs.forEach((x, i) => { if (i % step === 0) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${x}</text>`; }); }
     (o.hlines || []).forEach(h => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.color}" stroke-width="2" stroke-dasharray="6 5"/><text x="${W - m.r}" y="${Y(h.y) - 6}" text-anchor="end" style="fill:${h.color};font-weight:700">${h.label}</text>`; });
-    if (o.vline != null) g += `<line x1="${X(o.vline)}" x2="${X(o.vline)}" y1="${m.t}" y2="${m.t + ih}" stroke="${css('--ink-3')}" stroke-dasharray="3 5"/><text x="${X(o.vline) - 6}" y="${m.t + 12}" text-anchor="end">${o.vlineLabel || ''}</text>`;
+    if (o.vline != null) g += `<line x1="${X(o.vline)}" x2="${X(o.vline)}" y1="${m.t}" y2="${m.t + ih}" stroke="${C('--ink-3')}" stroke-dasharray="3 5"/><text x="${X(o.vline) - 6}" y="${m.t + 12}" text-anchor="end">aujourd’hui</text>`;
     o.series.forEach(s => {
-      let d = '', pen = false;
-      s.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1) + ' '; pen = true; });
-      if (s.area) g += `<path d="${d}L${X(n - 1)} ${Y(s.area)} L${X(0)} ${Y(s.area)} Z" fill="${s.color}" opacity=".12"/>`;
+      let d = '', pen = false, first = null, lastI = null;
+      s.values.forEach((v, i) => { if (v == null) { pen = false; return; } if (first == null) first = i; lastI = i; d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1) + ' '; pen = true; });
+      if (s.fill != null && first != null) g += `<path d="${d}L${X(lastI)} ${Y(s.fill)} L${X(first)} ${Y(s.fill)} Z" fill="${s.color}" opacity="${s.fillOpacity || .12}"/>`;
       g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
-      if (n === 1 || s.dots) s.values.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${s.width > 2 ? 4.5 : 3.5}" fill="${s.color}"/>`; });
+      if (n < 25 && !s.noDots) s.values.forEach((v, i) => { if (v != null) g += `<circle cx="${X(i)}" cy="${Y(v)}" r="${(s.width || 2) + 1.5}" fill="${s.color}" stroke="#fff" stroke-width="1.5"/>`; });
     });
-    g += `<line id="cur" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${css('--ink-3')}" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+    g += `<line class="cur" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${C('--ink-3')}" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
     el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}">${g}</svg>`;
-    const svg = el.querySelector('svg'), hit = svg.querySelector('.hit'), cur = svg.querySelector('#cur');
-    hit.addEventListener('mousemove', e => {
-      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
-      const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1))));
-      cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.setAttribute('opacity', 1);
-      const rows = o.series.filter(s => s.values[i] != null && !s.noTip).map(s => `<div><span style="color:${s.color}">●</span> ${esc(s.name)} : <b>${o.fmtTip ? o.fmtTip(s.values[i]) : fr(s.values[i], 2)}</b></div>`).join('');
-      showTip(e, `<div style="margin-bottom:4px;color:${css('--ink-3')}">${o.xName || 'tick'} ${xs[i]}</div>${rows}`);
-    });
+    hover(el, W, m, iw, n, X, i => `<div style="margin-bottom:4px;color:${C('--ink-3')}">tick ${xs[i]}</div>` + o.series.filter(s => s.values[i] != null && !s.noTip).map(s => `<div><span style="color:${s.color}">●</span> ${esc(s.name)} : <b>${o.fmtTip ? o.fmtTip(s.values[i]) : fr(s.values[i], 2)}</b></div>`).join(''));
+  }
+  function hover(el, W, m, iw, n, X, html) {
+    const svg = el.querySelector('svg'), hit = svg.querySelector('.hit'), cur = svg.querySelector('.cur');
+    hit.addEventListener('mousemove', e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W; const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1)))); cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.setAttribute('opacity', 1); showTip(e, html(i)); });
     hit.addEventListener('mouseleave', () => { cur.setAttribute('opacity', 0); hideTip(); });
   }
+  /* barres de décision (−1..+1) alignées sous le graphique de prix */
+  function decChart(el, o) {
+    const W = o.w || 600, H = o.h || 110, m = { l: 54, r: 12, t: 6, b: 22 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = o.x.length;
+    if (!n) { el.innerHTML = ''; return; }
+    const X = i => m.l + (n === 1 ? iw / 2 : i / (n - 1) * iw), Y = v => m.t + (1 - v) / 2 * ih, bw = Math.max(1.5, iw / n * .75);
+    let g = `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${m.l - 8}" y="${Y(1) + 8}" text-anchor="end">achat</text><text x="${m.l - 8}" y="${Y(-1)}" text-anchor="end">vente</text>`;
+    o.values.forEach((v, i) => { if (v == null || v === 0) return; const y0 = Y(0), y1 = Y(v); g += `<rect x="${X(i) - bw / 2}" y="${Math.min(y0, y1)}" width="${bw}" height="${Math.abs(y1 - y0)}" fill="${v < 0 ? C('--sell') : C('--buy')}"/>`; });
+    const step = Math.max(1, Math.ceil(n / 6)); o.x.forEach((x, i) => { if (i % step === 0) g += `<text x="${X(i)}" y="${H - 5}" text-anchor="middle">${x}</text>`; });
+    g += `<line class="cur" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${C('--ink-3')}" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+    el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}">${g}</svg>`;
+    hover(el, W, m, iw, n, X, i => { const v = o.values[i]; return `<div style="color:${C('--ink-3')}">tick ${o.x[i]}</div>` + (v == null ? 'pas de décision' : v === 0 ? 'attendre' : `<b style="color:${v < 0 ? C('--sell') : C('--buy')}">${v < 0 ? 'vendre' : 'acheter'} ${fr(Math.abs(v) * 100)} unités</b>`); });
+  }
+  /* aires empilées : ce que je possède */
+  function stackChart(el, o) {
+    const W = o.w || 640, H = o.h || 300, m = { l: 58, r: 12, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = o.x.length;
+    const tot = o.x.map((_, i) => o.layers.reduce((s, L) => s + L.values[i], 0));
+    const hi = Math.max(...tot, ...(o.line ? o.line.values : [])) * 1.06;
+    const X = i => m.l + i / (n - 1) * iw, Y = v => m.t + (hi - v) / hi * ih;
+    let g = ''; const [ticks] = niceTicks(0, hi, 4);
+    ticks.forEach(v => { g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fr(v)}</text>`; });
+    const base = Array(n).fill(0);
+    o.layers.forEach(L => {
+      const top = base.map((b, i) => b + L.values[i]);
+      let d = 'M' + top.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L');
+      d += ' L' + base.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).reverse().join(' L') + ' Z';
+      g += `<path d="${d}" fill="${L.color}" opacity=".9"/>`;
+      top.forEach((v, i) => base[i] = v);
+    });
+    if (o.line) g += `<path d="M${o.line.values.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L')}" fill="none" stroke="${C('--ink-2')}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    const step = Math.max(1, Math.ceil(n / 6)); o.x.forEach((x, i) => { if (i % step === 0) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${x}</text>`; });
+    g += `<line class="cur" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${C('--ink')}" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+    el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}">${g}</svg>`;
+    hover(el, W, m, iw, n, X, i => `<div style="color:${C('--ink-3')};margin-bottom:4px">tick ${o.x[i]}</div>` + o.layers.slice().reverse().map(L => `<div><span style="color:${L.color}">■</span> ${L.name} : <b>${fr(L.values[i])}</b></div>`).join('') + `<div style="margin-top:4px">Total : <b>${fr(tot[i])}</b></div>` + (o.line ? `<div>Ne rien faire : <b>${fr(o.line.values[i])}</b></div>` : ''));
+  }
   const drawdown = v => { let pk = -Infinity; return v.map(x => { pk = Math.max(pk, x); return (x / pk - 1) * 100; }); };
-  const emaSeries = (a, span) => { const k = 2 / (span + 1); let e = a[0]; return a.map(x => (e = k * x + (1 - k) * e)); };
+  const emaS = (a, span) => { const k = 2 / (span + 1); let e = a[0]; return a.map(x => (e = k * x + (1 - k) * e)); };
 
   Promise.all([get('data/config.json'), get('data/performance.json'), get('data/backtest.json'), get('data/signals.json'), get('data/decision_log.json'), get('data/robustness.json'), get(ORG + '/docs/data/leaderboard.json'), get(ORG + '/docs/data/market.json')])
   .then(([cfg, perf, bt, sigs, log, rob, lbData, market]) => {
     const me = (cfg && cfg.trader_id) || 'adamhassen';
     perf = perf || []; log = log || [];
     const lb = (lbData && lbData.leaderboard) || [];
-    const last = perf[perf.length - 1], first = perf[0];
-    const myRow = lb.find(r => r.id === me);
-    const myRank = myRow ? lb.indexOf(myRow) + 1 : (last && last.rank);
-    const tNow = market && market.history.length ? market.history[market.history.length - 1].t : (sigs && sigs.t);
+    const myRow = lb.find(r => r.id === me), myRank = myRow ? lb.indexOf(myRow) + 1 : null;
+    const first = perf[0], last = perf[perf.length - 1];
+    const myVal = myRow ? myRow.total_value : last && last.me;
+    const rands = lb.filter(r => r.baseline), bestRand = rands.length ? Math.max(...rands.map(r => r.total_value)) : null;
+    const tNow = market && market.history.length ? market.history[market.history.length - 1].t : sigs && sigs.t;
 
     // ---------- en-tête
-    const st = $('status');
-    if (cfg && cfg.registered) st.querySelector('span').textContent = 'Inscrit sur le marché, décisions automatiques';
-    else { st.classList.add('off'); st.querySelector('span').textContent = 'Pas encore inscrit : décisions à 0'; }
+    const ok = cfg && cfg.registered;
+    $('status').innerHTML = ok ? '<span class="dot"></span>Inscrit, décisions automatiques' : '<span class="dot off"></span>Pas encore inscrit : décisions à 0';
     $('updated').innerHTML = `Tick <b>${tNow ?? '—'}</b> · dernière décision ${sigs ? new Date(sigs.timestamp).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}`;
+    $('rankBig').innerHTML = myRank ? `${myRank}<small>${myRank === 1 ? 'er' : 'e'} sur ${lb.length}</small>` : '—';
+    const moved = first && first.rank && myRank ? first.rank - myRank : 0;
+    $('rankDelta').innerHTML = myRank ? (moved > 0 ? `<span class="good">+${moved} places</span> depuis mon entrée` : moved < 0 ? `<span class="bad">${moved} places</span> depuis mon entrée` : `entré ${first ? first.rank + 'e' : ''} au tick ${first ? first.t : '—'}`) : '';
 
-    // ---------- chiffres clés
-    const myVal = myRow ? myRow.total_value : last && last.me;
-    const bases = lb.filter(r => r.baseline);
-    const bestBase = bases.length ? Math.max(...bases.map(b => b.total_value)) : last ? Math.max(last.random_trader, last.random_buyer, last.random_seller) : null;
-    const startVal = first && first.me;
-    const dd = perf.length > 1 ? drawdown(perf.map(r => r.me)) : [0];
-    const worst = Math.min(...dd);
+    const dd = perf.length ? drawdown(perf.map(r => r.me)) : [0];
     const tile = (k, v, d) => `<div class="kpi"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`;
     $('kpis').innerHTML =
-      tile('Mon classement', myRank ? `${myRank}<small>${myRank === 1 ? 'er' : 'e'} / ${lb.length || (last && last.n_traders) || '?'}</small>` : '—',
-        first && first.rank && myRank ? (first.rank - myRank > 0 ? `<span class="up">+${first.rank - myRank} places</span> depuis mon entrée (${first.rank}e)` : first.rank - myRank < 0 ? `<span class="down">${first.rank - myRank} places</span> depuis mon entrée (${first.rank}e)` : `même place qu’à mon entrée`) : 'classement de l’organisateur') +
-      tile('Valeur totale', myVal ? fr(myVal) : '—', startVal && myVal ? `<span class="${myVal >= startVal ? 'up' : 'down'}">${sg((myVal / startVal - 1) * 100)} %</span> depuis mon entrée (${fr(startVal)})` : 'cash + stock au dernier prix') +
-      tile('Face au meilleur hasard', myVal && bestBase ? `${sg((myVal / bestBase - 1) * 100)}<small> %</small>` : '—', myVal && bestBase ? (myVal >= bestBase ? '<span class="up">je bats les trois traders au hasard</span>' : '<span class="down">un trader au hasard est devant moi</span>') : '') +
-      tile('Ma pire baisse', `${fr(Math.abs(worst), 1)}<small> %</small>`, Math.abs(worst) >= 14 ? '<span class="down">au-delà du seuil de 14 % : je reprends la main</span>' : 'seuil de reprise en main : 14 %');
+      tile('Valeur totale', myVal ? fr(myVal) : '—', first && myVal ? `<span class="${myVal >= first.me ? 'good' : 'bad'}">${sg((myVal / first.me - 1) * 100)} %</span> depuis mon entrée (${fr(first.me)})` : 'cash + stock au dernier prix') +
+      tile('Face au meilleur trader au hasard', myVal && bestRand ? `${sg((myVal / bestRand - 1) * 100)} %` : '—', myVal && bestRand ? (myVal >= bestRand ? '<span class="good">devant les trois</span>' : `<span class="bad">il me manque ${fr(bestRand - myVal)}</span> pour le dépasser`) : '') +
+      tile('Ma pire baisse', `${fr(Math.abs(Math.min(...dd)), 1)} %`, 'je reprends la main à 14 %');
 
     // ---------- classement
-    const maxV = lb.length ? Math.max(...lb.map(r => r.total_value)) : 1;
-    $('lb').innerHTML = lb.length ? `<thead><tr><th>#</th><th>Trader</th><th class="r">Valeur totale</th><th></th><th class="r">Écart avec moi</th></tr></thead><tbody>` + lb.map((r, i) => {
-      const isMe = r.id === me, gap = myVal ? r.total_value - myVal : 0;
-      return `<tr class="${isMe ? 'me' : r.baseline ? 'base' : ''}"><td class="rank num">${i + 1}</td><td>${esc(r.baseline ? BASE_NAMES[r.id] || r.name : r.name)}${isMe ? '<span class="tag me">moi</span>' : r.baseline ? '<span class="tag">hasard</span>' : ''}</td><td class="r num">${fr(r.total_value)}</td><td><div class="lbar"><div class="tr"><div class="f" style="width:${(r.total_value / maxV * 100).toFixed(1)}%"></div></div></div></td><td class="r num">${isMe ? '—' : (gap > 0 ? '+' : '−') + fr(Math.abs(gap))}</td></tr>`;
-    }).join('') + '</tbody>' : '<tbody><tr><td><div class="empty">Classement indisponible pour l’instant.</div></td></tr></tbody>';
-    const meTr = $('lb').querySelector('tr.me');
-    if (meTr) { const box = meTr.closest('.lb-wrap'); box.scrollTop = Math.max(0, meTr.offsetTop - box.clientHeight / 2); }
-
+    const maxV = lb.length ? Math.max(...lb.map(r => r.total_value)) : 1, minV = lb.length ? Math.min(...lb.map(r => r.total_value)) * .97 : 0;
+    $('lb').innerHTML = lb.length ? lb.map((r, i) => { const isMe = r.id === me;
+      return `<div class="lr ${isMe ? 'me' : r.baseline ? 'rand' : ''}" title="${esc(r.name)}"><span class="n">${i + 1}</span><span class="nm">${esc(r.baseline ? RAND[r.id] || r.name : r.name)}${isMe ? '<span class="pill me">moi</span>' : ''}</span><span class="tr"><span class="f" style="display:block;width:${((r.total_value - minV) / (maxV - minV) * 100).toFixed(1)}%"></span></span><span class="v">${fr(r.total_value)}</span></div>`; }).join('')
+      : '<div class="empty">Classement indisponible pour l’instant.</div>';
+    const meEl = $('lb').querySelector('.me'); if (meEl) { const box = $('lb'); box.scrollTop = Math.max(0, meEl.offsetTop - box.clientHeight / 2); }
     const rk = perf.filter(r => r.rank);
-    lineChart($('rankChart'), { x: rk.map(r => r.t), series: [{ name: 'Mon rang', values: rk.map(r => r.rank), color: css('--blue'), width: 3, dots: rk.length < 30 }], invert: true, fmtY: v => Number.isInteger(v) ? v + 'e' : '', fmtTip: v => v + 'e', label: 'Mon rang au fil des ticks', empty: 'Un point s’ajoute à chaque tick du marché.' });
-    $('rankRead').innerHTML = myRank ? `Je suis <b>${myRank}${myRank === 1 ? 'er' : 'e'} sur ${lb.length}</b>. ${myRow && lb[0] && lb[0].id !== me ? `Il me manque <b>${fr(lb[0].total_value - myVal)}</b> pour être premier.` : 'Je suis en tête.'} Je démarre au tick 397, après les autres : la remontée prend du temps.` : '';
+    lineChart($('rankChart'), { h: 170, x: rk.map(r => r.t), invert: true, series: [{ name: 'Mon rang', values: rk.map(r => r.rank), color: C('--me'), width: 3, fill: lb.length || 23, fillOpacity: .08 }], extraY: [1, lb.length || 23], yRange: [1, lb.length || 23], fmtY: v => Number.isInteger(v) ? v + 'e' : '', fmtTip: v => v + 'e', label: 'Mon rang', empty: 'Un point s’ajoute à chaque tick.' });
+    lineChart($('perfChart'), { h: 190, x: perf.map(r => r.t), label: 'Ma valeur face aux traders au hasard', series: [
+      { name: 'Trader au hasard', values: perf.map(r => r.random_trader), color: C('--rand'), dash: '5 5', noDots: true },
+      { name: 'Acheteur au hasard', values: perf.map(r => r.random_buyer), color: C('--rand'), dash: '2 5', noDots: true },
+      { name: 'Vendeur au hasard', values: perf.map(r => r.random_seller), color: C('--rand-2'), dash: '9 5', noDots: true },
+      { name: 'Moi', values: perf.map(r => r.me), color: C('--me'), width: 3.5 }], fmtTip: v => fr(v), empty: 'La courbe démarre à mon inscription.' });
+    $('lbRead').innerHTML = myRank ? `Je suis <b>${myRank}${myRank === 1 ? 'er' : 'e'} sur ${lb.length}</b> avec <b>${fr(myVal)}</b>. ` + (lb[0].id !== me ? `Le premier a <b>${fr(lb[0].total_value)}</b>, soit ${fr(lb[0].total_value - myVal)} de plus. ` : '') + `J’ai été inscrit au tick ${first ? first.t : '—'}, après les autres : ma règle a besoin de quelques cycles pour faire la différence.` : '';
 
-    // ---------- performance et risque
-    const px = perf.map(r => r.t);
-    lineChart($('perfChart'), { x: px, label: 'Valeur totale contre les traders au hasard', series: [
-      { name: 'Trader au hasard', values: perf.map(r => r.random_trader), color: css('--grey-2'), dash: '5 5' },
-      { name: 'Acheteur au hasard', values: perf.map(r => r.random_buyer), color: css('--grey-1'), dash: '2 5' },
-      { name: 'Vendeur au hasard', values: perf.map(r => r.random_seller), color: css('--grey-1'), dash: '9 5' },
-      { name: 'Moi', values: perf.map(r => r.me), color: css('--ink'), width: 3.5, dots: perf.length < 30 }], fmtTip: v => fr(v), empty: 'La courbe démarre à mon inscription : un point par tick.' });
-    $('perfRead').innerHTML = last && bestBase ? `Au dernier tick, j’ai <b>${fr(last.me)}</b> contre <b>${fr(Math.max(last.random_trader, last.random_buyer, last.random_seller))}</b> pour le meilleur trader au hasard.` : '';
-    lineChart($('ddChart'), { x: px, label: 'Pire baisse depuis le plus haut', series: [{ name: 'Sous mon plus haut', values: dd, color: css('--red'), width: 2.5, area: 0, dots: perf.length < 30 }], extraY: [0, -16], hlines: [{ y: -14, color: css('--red'), label: 'seuil −14 %' }], fmtY: v => fr(v) + ' %', fmtTip: v => fr(v, 1) + ' %', empty: 'Pas encore de baisse mesurée.' });
-    $('ddRead').innerHTML = `Aujourd’hui je suis à <b>${fr(Math.abs(dd[dd.length - 1]), 1)} %</b> sous mon plus haut. Dans les 300 marchés simulés, la baisse médiane était de 8,7 %.`;
-
-    // ---------- par produit
+    // ---------- produit par produit
     const products = (market && market.products) || ['A', 'B', 'C'];
+    const btRows = (bt && bt.rows) || [];
     function showProduct(p) {
       [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.p === p));
-      const s = sigs && sigs.signals && sigs.signals[p];
-      const hist = market ? market.history : [];
-      const prices = hist.map(r => r[p]), ticks = hist.map(r => r.t);
-      const SHOW = 150, from = Math.max(0, prices.length - SHOW);
-      const mc = s && s.model_curve;
-      const fc = mc ? mc.forecast.length - 1 : 0;
+      const s = sigs && sigs.signals && sigs.signals[p], hist = market ? market.history : [];
+      const prices = hist.map(r => r[p]), ticks = hist.map(r => r.t), SHOW = 150, from = Math.max(0, prices.length - SHOW);
+      const mc = s && s.model_curve, fc = mc ? mc.forecast.length - 1 : 0, k = prices.length - from;
       const x = ticks.slice(from).concat(Array.from({ length: fc }, (_, i) => ticks[ticks.length - 1] + i + 1));
       const pad = a => a.concat(Array(fc).fill(null));
-      const e30 = emaSeries(prices, 30).slice(from);
-      const fit = mc ? Array(Math.max(0, prices.length - from - mc.fit.length)).fill(null).concat(mc.fit.slice(-(prices.length - from))) : [];
-      const fore = mc ? Array(prices.length - from - 1).fill(null).concat(mc.forecast) : [];
-      $('prodTitle').textContent = `Produit ${p} : les ${prices.length - from} derniers ticks`;
-      $('prodLegend').innerHTML = `<span><i style="border-color:${css('--ink')}"></i>Prix</span><span><i class="dash" style="border-color:${css('--grey-1')}"></i>Moyenne mobile 30 ticks</span>` + (mc ? `<span><i style="border-color:${css('--blue')}"></i>Modèle de cycle</span><span><i class="dot" style="border-color:${css('--red')}"></i>Sa prévision</span>` : '');
-      lineChart($('prodChart'), { w: 640, h: 300, x, label: `Prix du produit ${p}`, vline: prices.length - from - 1, vlineLabel: 'aujourd’hui', series: [
-        { name: 'Moyenne mobile 30', values: pad(e30), color: css('--grey-1'), dash: '6 5', width: 1.8 },
-        ...(mc ? [{ name: 'Modèle de cycle', values: pad(fit), color: css('--blue'), width: 2.5 }, { name: 'Prévision', values: fore, color: css('--red'), width: 3.5, dash: '1 7' }] : []),
-        { name: 'Prix', values: pad(prices.slice(from)), color: css('--ink'), width: 2.5 }], fmtTip: v => fr(v, 3), empty: 'Prix indisponibles.' });
-      const bar = (label, v, final) => {
-        if (v == null) return `<div class="av"><div class="top"><span>${label}</span><b>non utilisé</b></div><div class="axis"><div class="mid"></div></div></div>`;
-        const c = v < 0 ? css('--red') : css('--blue'), w = Math.abs(v) * 50;
-        return `<div class="av ${final ? 'final' : ''}"><div class="top"><span>${label}</span><b style="color:${c}">${v > 0 ? '+' : ''}${fr(v, 2)} · ${v < 0 ? 'vendre' : v > 0 ? 'acheter' : 'attendre'} ${fr(Math.abs(v) * 100)} u./tick</b></div><div class="axis"><div class="bar" style="background:${c}; left:${v < 0 ? 50 - w : 50}%; width:${w}%"></div><div class="mid"></div></div>${final ? '<div class="ends"><span>vendre 100</span><span>acheter 100</span></div>' : ''}</div>`;
-      };
+      const fit = mc ? Array(Math.max(0, k - mc.fit.length)).fill(null).concat(mc.fit.slice(-k)) : [];
+      const fore = mc ? Array(k - 1).fill(null).concat(mc.forecast) : [];
+      $('prodTitle').textContent = `Produit ${p}, les ${k} derniers ticks`;
+      $('prodLegend').innerHTML = `<span><i style="border-color:${C('--ink')}"></i>Prix</span><span><i class="dash" style="border-color:${C('--rand')}"></i>Moyenne mobile 30 ticks</span>` + (mc ? `<span><i style="border-color:${C('--buy')}"></i>Modèle de cycle</span><span><i class="dot" style="border-color:${C('--sell')}"></i>Sa prévision</span>` : '');
+      lineChart($('prodChart'), { w: 640, h: 250, noX: true, x, vline: k - 1, label: `Prix du produit ${p}`, series: [
+        { name: 'Moyenne mobile 30', values: pad(emaS(prices, 30).slice(from)), color: C('--rand'), dash: '6 5', width: 1.8, noDots: true },
+        ...(mc ? [{ name: 'Modèle de cycle', values: pad(fit), color: C('--buy'), width: 2.5, noDots: true }, { name: 'Prévision', values: fore, color: C('--sell'), width: 3.5, dash: '1 7', noDots: true }] : []),
+        { name: 'Prix', values: pad(prices.slice(from)), color: C('--ink'), width: 2.3, noDots: true }], fmtTip: v => fr(v, 3) });
+      const byT = Object.fromEntries(btRows.map(r => [r.t, r.dec ? r.dec[p] : null]));
+      decChart($('decChart'), { w: 640, x, values: x.map(t => byT[t] ?? null), label: `Ce que la règle aurait fait sur ${p}` });
+      const bar = (label, v, final) => { if (v == null) return `<div class="av"><div class="top"><span>${label}</span><b>non utilisé</b></div><div class="axis"><div class="mid"></div></div></div>`;
+        const c = v < 0 ? C('--sell') : C('--buy'), w = Math.abs(v) * 50;
+        return `<div class="av ${final ? 'final' : ''}"><div class="top"><span>${label}</span><b style="color:${c}">${v < 0 ? 'vendre' : v > 0 ? 'acheter' : 'attendre'} ${fr(Math.abs(v) * 100)} u./tick</b></div><div class="axis"><div class="bar" style="background:${c};left:${v < 0 ? 50 - w : 50}%;width:${w}%"></div><div class="mid"></div></div>${final ? '<div class="ends"><span>vendre 100</span><span>acheter 100</span></div>' : ''}</div>`; };
       if (s) {
-        $('avis').innerHTML = bar('Avis 1 : écart à la moyenne mobile', s.ema_signal) + bar('Avis 2 : modèle de cycle', s.model_signal) + bar('Décision envoyée au marché', s.final, true);
-        const m = s.model;
-        const avgDev = Object.values(s.deviation_pct || {}).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(s.deviation_pct || {}).length);
-        $('facts').innerHTML = `<div class="fact"><span>Prix actuel</span><b>${fr(s.price, 3)}</b></div>` +
-          `<div class="fact"><span>Cycle détecté</span><b>${m ? fr(m.period_ticks) + ' ticks' : '—'}</b></div>` +
-          `<div class="fact"><span>Le modèle colle à</span><b>${m ? fr(m.r2 * 100) + ' %' : '—'}</b></div>`;
-        const move = m && m.expected_price ? (m.expected_price / s.price - 1) * 100 : null;
-        $('prodRead').innerHTML = `${p} est <b>${fr(Math.abs(avgDev), 1)} % ${avgDev > 0 ? 'au-dessus' : 'en dessous'}</b> de sa valeur normale` +
-          (move != null ? `, et le modèle attend <b>${sg(move)} %</b> d’ici ${m.horizon_ticks} ticks` : '') +
-          `. Décision : <b>${s.final < 0 ? 'vendre' : s.final > 0 ? 'acheter' : 'attendre'} ${s.final ? fr(Math.abs(s.final) * 100) + ' unités par tick' : ''}</b>` + (s.final !== s.raw ? ' (limité par mon stock ou mon cash)' : '') + '.';
-      } else { $('avis').innerHTML = '<div class="empty">Pas encore de signal.</div>'; $('facts').innerHTML = ''; $('prodRead').innerHTML = ''; }
+        $('avis').innerHTML = bar('Avis 1 : écart à la moyenne mobile', s.ema_signal) + bar('Avis 2 : modèle de cycle', s.model_signal) + bar('Décision envoyée', s.final, true);
+        const m = s.model, dv = Object.values(s.deviation_pct || {}), avg = dv.reduce((a, b) => a + b, 0) / Math.max(1, dv.length);
+        $('facts').innerHTML = `<div class="fact"><span>Prix</span><b>${fr(s.price, 3)}</b></div><div class="fact"><span>Cycle trouvé</span><b>${m ? fr(m.period_ticks) + ' ticks' : '—'}</b></div><div class="fact"><span>Le modèle colle à</span><b>${m ? fr(m.r2 * 100) + ' %' : '—'}</b></div>`;
+        const mv = m && m.expected_price ? (m.expected_price / s.price - 1) * 100 : null;
+        $('prodRead').innerHTML = `${p} est <b>${fr(Math.abs(avg), 1)} % ${avg > 0 ? 'au-dessus' : 'en dessous'}</b> de sa moyenne` + (mv != null ? ` et le modèle attend <b>${sg(mv)} %</b> d’ici ${m.horizon_ticks} ticks` : '') + `. Décision : <b>${s.final < 0 ? 'vendre' : s.final > 0 ? 'acheter' : 'attendre'}${s.final ? ' ' + fr(Math.abs(s.final) * 100) + ' unités par tick' : ''}</b>.`;
+      }
     }
     $('tabs').innerHTML = products.map(p => `<button role="tab" data-p="${p}" aria-selected="false">${p}</button>`).join('');
     $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showProduct(b.dataset.p); });
     showProduct(products[0]);
 
-    // ---------- journal
-    const dcell = v => `<span class="dec ${v < 0 ? 's' : v > 0 ? 'b' : ''}">${v > 0 ? '+' : ''}${fr(v, 2)}</span>`;
-    $('log').innerHTML = log.length ? `<thead><tr><th>Tick</th><th>A</th><th>B</th><th>C</th><th class="r">Cash</th><th>Pourquoi</th></tr></thead><tbody>` + log.slice().reverse().slice(0, 200).map(r =>
-      `<tr><td class="num">${r.t}</td><td>${dcell(r.decision.A)}</td><td>${dcell(r.decision.B)}</td><td>${dcell(r.decision.C)}</td><td class="r num">${fr(r.money)}</td><td class="why">${esc(r.reason).replace(/ \| /g, '<br>')}</td></tr>`).join('') + '</tbody>'
-      : '<tbody><tr><td><div class="empty">Le journal se remplit à chaque passage du workflow.</div></td></tr></tbody>';
+    // ---------- avoirs (rejeu) et risque
+    if (btRows.length && btRows[0].value) {
+      const cols = { A: '#7FB8AA', B: '#0E7C6B', C: '#B9D9D0' };
+      const layers = [{ name: 'Cash', values: btRows.map(r => r.money), color: C('--cash') }].concat(products.map(p => ({ name: `Stock ${p}`, values: btRows.map(r => r.value[p]), color: cols[p] || '#9FB8B0' })));
+      $('holdLegend').innerHTML = layers.map(L => `<span><i class="sq" style="background:${L.color}"></i>${L.name}</span>`).join('') + `<span><i class="dash" style="border-color:${C('--ink-2')}"></i>Ne rien faire</span>`;
+      stackChart($('holdChart'), { x: btRows.map(r => r.t), layers, line: { values: btRows.map(r => r.hold) }, label: 'Ce que je posséderais' });
+      const e = btRows[btRows.length - 1];
+      const ddb = drawdown(btRows.map(r => r.strategy));
+      lineChart($('ddChart'), { h: 180, x: btRows.map(r => r.t), label: 'Pire baisse', series: [{ name: 'Sous mon plus haut', values: ddb, color: C('--sell'), width: 2, fill: 0, fillOpacity: .15, noDots: true }], extraY: [0, -16], hlines: [{ y: -14, color: C('--sell'), label: 'seuil −14 %' }], fmtY: v => fr(v) + ' %', fmtTip: v => fr(v, 1) + ' %' });
+      $('holdRead').innerHTML = `En rejouant ma règle depuis le tick 1, je finirais à <b>${fr(e.strategy)}</b> contre <b>${fr(e.hold)}</b> sans rien faire. Le jaune grossit quand la règle vend cher et garde du cash, puis fond quand elle rachète. Pire baisse sur tout le rejeu : <b>${fr(Math.abs(Math.min(...ddb)), 1)} %</b>.`;
+    }
 
     // ---------- confiance
-    if (bt && bt.rows.length) {
-      lineChart($('btChart'), { x: bt.rows.map(r => r.t), label: 'Rejeu de ma règle sur tout l’historique', series: [
-        { name: 'Ne rien faire', values: bt.rows.map(r => r.hold), color: css('--grey-1'), dash: '6 5' },
-        { name: 'Ma règle', values: bt.rows.map(r => r.strategy), color: css('--ink'), width: 2.5 }], fmtTip: v => fr(v) });
-      const e = bt.rows[bt.rows.length - 1];
-      $('btRead').innerHTML = `Rejouée sur ${bt.rows.length} ticks, la règle finit à <b>${fr(e.strategy)}</b> contre <b>${fr(e.hold)}</b> sans rien faire (×${fr(e.strategy / e.hold, 1)}).`;
-    } else $('btChart').innerHTML = '<div class="empty">Rejeu indisponible.</div>';
     if (rob) {
-      const name = s => s.replace(/Do nothing/, 'Ne rien faire').replace(/Momentum 5 ticks/, 'Suivre la tendance').replace(/Single EMA30 \(v1\)/, 'Une moyenne 30 (v1)').replace(/3 EMAs 15\/30\/60 \(v2\)/, '3 moyennes (v2)').replace(/EMA \+ cycle model \(v3, mine\)/, '3 moyennes + cycle (v3)');
+      const nm = s => s.replace(/Do nothing/, 'Ne rien faire').replace(/Momentum 5 ticks/, 'Suivre la tendance').replace(/Single EMA30 \(v1\)/, 'Une moyenne (v1)').replace(/3 EMAs 15\/30\/60 \(v2\)/, 'Trois moyennes (v2)').replace(/EMA \+ cycle model \(v3, mine\)/, 'Ma règle (v3)');
+      const rows = rob.rows, mx = Math.max(...rows.map(r => r.median_return_pct));
+      $('robChart').innerHTML = rows.map(r => { const mine = /mine/.test(r.strategy), w = Math.max(1, r.median_return_pct / mx * 100);
+        return `<div class="lr ${mine ? 'me' : ''}" style="grid-template-columns:minmax(150px,250px) 1fr 70px"><span class="nm">${nm(r.strategy)}</span><span class="tr"><span class="f" style="display:block;width:${w}%;${mine ? '' : 'background:#9FB8B0'}"></span></span><span class="v">${sg(r.median_return_pct)} %</span></div>`; }).join('');
       const v = x => x == null ? '—' : sg(x) + ' %';
-      $('robSub').textContent = `${rob.n_markets} marchés avec la formule de l’organisateur et une classe de 20 traders, dont beaucoup jouent une moyenne mobile.`;
-      $('rob').innerHTML = `<thead><tr><th>Règle</th><th class="r">Gain médian</th><th class="r">10 % pires</th><th class="r">Bat « rien »</th><th class="r">Baisse médiane</th></tr></thead><tbody>` + rob.rows.map(r =>
-        `<tr class="${/mine/.test(r.strategy) ? 'me' : ''}"><td>${name(r.strategy)}</td><td class="r num">${v(r.median_return_pct)}</td><td class="r num">${v(r.worst10_return_pct)}</td><td class="r num">${r.beats_do_nothing_pct == null ? '—' : r.beats_do_nothing_pct + ' %'}</td><td class="r num">${fr(r.median_drawdown_pct, 1)} %</td></tr>`).join('') + '</tbody>';
-      const mine = rob.rows.find(r => /mine/.test(r.strategy));
-      if (mine) $('robRead').innerHTML = `Ma règle gagne dans <b>${mine.beats_do_nothing_pct} %</b> des marchés, et même ses 10 % pires marchés finissent à <b>${sg(mine.worst10_return_pct)} %</b>.`;
+      $('rob').innerHTML = `<thead><tr><th>Règle</th><th class="r">10 % pires</th><th class="r">Bat « rien »</th><th class="r">Baisse médiane</th></tr></thead><tbody>` + rows.map(r => `<tr class="${/mine/.test(r.strategy) ? 'me' : ''}"><td>${nm(r.strategy)}</td><td class="r">${v(r.worst10_return_pct)}</td><td class="r">${r.beats_do_nothing_pct == null ? '—' : r.beats_do_nothing_pct + ' %'}</td><td class="r">${fr(r.median_drawdown_pct, 1)} %</td></tr>`).join('') + '</tbody>';
     }
+
+    // ---------- journal
+    const dc = v => `<span class="dec ${v < 0 ? 's' : v > 0 ? 'b' : ''}">${v > 0 ? '+' : ''}${fr(v, 2)}</span>`;
+    $('log').innerHTML = log.length ? `<thead><tr><th>Tick</th><th>A</th><th>B</th><th>C</th><th class="r">Cash</th><th>Pourquoi</th></tr></thead><tbody>` + log.slice().reverse().slice(0, 200).map(r => `<tr><td class="num">${r.t}</td><td>${dc(r.decision.A)}</td><td>${dc(r.decision.B)}</td><td>${dc(r.decision.C)}</td><td class="r">${fr(r.money)}</td><td class="why">${esc(r.reason).replace(/ \| /g, '<br>')}</td></tr>`).join('') + '</tbody>' : '<tbody><tr><td><div class="empty">Le journal se remplit à chaque passage.</div></td></tr></tbody>';
   });
 })();
 </script>
