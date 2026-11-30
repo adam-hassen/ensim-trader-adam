@@ -1,13 +1,13 @@
 [
   {
-    "timestamp": "2026-11-30T13:19:09Z",
+    "timestamp": "2026-11-30T13:52:53Z",
     "t": 397,
     "decision": {
-      "A": -0.817,
-      "B": -0.152,
-      "C": 0.194
+      "A": -0.472,
+      "B": -0.143,
+      "C": 0.597
     },
-    "reason": "A: prix 5.636, 8.4% au-dessus de sa valeur normale -> vente -0.82 | B: prix 12.559, 1.5% au-dessus de sa valeur normale -> vente -0.15 | C: prix 1.026, 2.2% en dessous de sa valeur normale -> achat +0.19",
+    "reason": "A: prix 5.636, 8.4% au-dessus de sa valeur normale, cycle de 47 ticks: -0.6% attendu -> vente -0.47 | B: prix 12.559, 1.5% au-dessus de sa valeur normale, cycle de 99 ticks: -0.7% attendu -> vente -0.14 | C: prix 1.026, 2.2% en dessous de sa valeur normale, cycle de 24 ticks: +7.1% attendu -> achat +0.60",
     "money": 1000.0,
     "units": {
       "A": 1000.0,
