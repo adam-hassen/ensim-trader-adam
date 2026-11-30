@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T13:19:09Z",
+  "timestamp": "2026-11-30T13:52:13Z",
   "t": 397,
   "signals": {
     "A": {
@@ -14,8 +14,16 @@
         "30": 8.95,
         "60": 10.73
       },
-      "raw": -0.817,
-      "final": -0.817
+      "ema_signal": -0.817,
+      "model_signal": -0.127,
+      "model": {
+        "period_ticks": 47.0,
+        "r2": 0.98,
+        "horizon_ticks": 5,
+        "expected_price": 5.6005
+      },
+      "raw": -0.472,
+      "final": -0.472
     },
     "B": {
       "price": 12.5589,
@@ -29,8 +37,16 @@
         "30": 1.0,
         "60": 4.29
       },
-      "raw": -0.152,
-      "final": -0.152
+      "ema_signal": -0.152,
+      "model_signal": -0.133,
+      "model": {
+        "period_ticks": 99.0,
+        "r2": 0.983,
+        "horizon_ticks": 12,
+        "expected_price": 12.4752
+      },
+      "raw": -0.143,
+      "final": -0.143
     },
     "C": {
       "price": 1.0264,
@@ -44,8 +60,16 @@
         "30": -1.29,
         "60": -10.67
       },
-      "raw": 0.194,
-      "final": 0.194
+      "ema_signal": 0.194,
+      "model_signal": 1.0,
+      "model": {
+        "period_ticks": 24.0,
+        "r2": 0.998,
+        "horizon_ticks": 3,
+        "expected_price": 1.0998
+      },
+      "raw": 0.597,
+      "final": 0.597
     }
   }
 }

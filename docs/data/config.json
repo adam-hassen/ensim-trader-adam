@@ -7,6 +7,9 @@
     60
   ],
   "scale": 10.0,
+  "model_weight": 0.5,
+  "model_scale": 20.0,
+  "model_min_r2": 0.5,
   "products": [
     "A",
     "B",
