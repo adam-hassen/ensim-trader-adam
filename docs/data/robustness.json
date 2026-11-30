@@ -2,38 +2,53 @@
   "n_markets": 300,
   "ticks_history": 400,
   "ticks_trading": 400,
+  "n_crowded": 114,
+  "crowd": "20 classmates: 0-85 % moving-average clones, up to 20 % trend followers, rest random or idle, plus 3 random baselines",
   "rows": [
     {
       "strategy": "Do nothing",
-      "median_return_pct": 3.7,
-      "worst10_return_pct": -16.4,
+      "median_return_pct": 3.8,
+      "worst10_return_pct": -15.8,
       "beats_do_nothing_pct": null,
-      "median_drawdown_pct": 21.8,
-      "worst10_drawdown_pct": 30.8
+      "median_drawdown_pct": 20.7,
+      "worst10_drawdown_pct": 30.2,
+      "median_return_crowded_pct": 4.3
     },
     {
       "strategy": "Momentum 5 ticks",
-      "median_return_pct": 0.2,
-      "worst10_return_pct": -48.0,
+      "median_return_pct": 2.5,
+      "worst10_return_pct": -45.4,
       "beats_do_nothing_pct": 45,
-      "median_drawdown_pct": 20.3,
-      "worst10_drawdown_pct": 55.1
+      "median_drawdown_pct": 19.3,
+      "worst10_drawdown_pct": 50.8,
+      "median_return_crowded_pct": -6.2
     },
     {
       "strategy": "Single EMA30 (v1)",
-      "median_return_pct": 56.0,
-      "worst10_return_pct": -11.2,
-      "beats_do_nothing_pct": 84,
-      "median_drawdown_pct": 14.6,
-      "worst10_drawdown_pct": 25.4
+      "median_return_pct": 48.3,
+      "worst10_return_pct": -15.5,
+      "beats_do_nothing_pct": 81,
+      "median_drawdown_pct": 14.3,
+      "worst10_drawdown_pct": 26.4,
+      "median_return_crowded_pct": 48.9
     },
     {
-      "strategy": "3 EMAs 15/30/60 (mine)",
-      "median_return_pct": 65.0,
-      "worst10_return_pct": -6.7,
-      "beats_do_nothing_pct": 88,
-      "median_drawdown_pct": 14.2,
-      "worst10_drawdown_pct": 22.8
+      "strategy": "3 EMAs 15/30/60 (v2)",
+      "median_return_pct": 57.6,
+      "worst10_return_pct": -8.1,
+      "beats_do_nothing_pct": 87,
+      "median_drawdown_pct": 13.7,
+      "worst10_drawdown_pct": 23.6,
+      "median_return_crowded_pct": 57.3
+    },
+    {
+      "strategy": "EMA + cycle model (v3, mine)",
+      "median_return_pct": 81.4,
+      "worst10_return_pct": 28.4,
+      "beats_do_nothing_pct": 100,
+      "median_drawdown_pct": 8.7,
+      "worst10_drawdown_pct": 14.0,
+      "median_return_crowded_pct": 75.4
     }
   ]
 }
