@@ -280,10 +280,13 @@ def main():
                                               "products": products})
     if registered:
         log = load(os.path.join(DATA, "decision_log.json"), [])
-        if not log or log[-1].get("t") != t:
-            log.append({"timestamp": now, "t": t, "decision": {p: decision[p] for p in products},
-                        "reason": " | ".join(reasons), "money": round(holdings["money"], 2),
-                        "units": {p: round(holdings["products"].get(p, 0), 1) for p in products}})
+        entry = {"timestamp": now, "t": t, "decision": {p: decision[p] for p in products},
+                 "reason": " | ".join(reasons), "money": round(holdings["money"], 2),
+                 "units": {p: round(holdings["products"].get(p, 0), 1) for p in products}}
+        if log and log[-1].get("t") == t:
+            log[-1] = entry   # same tick, newer decision: keep the one the market will read
+        else:
+            log.append(entry)
         save(os.path.join(DATA, "decision_log.json"), log[-500:])
 
         try:
