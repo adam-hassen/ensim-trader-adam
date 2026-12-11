@@ -6688,6 +6688,22 @@
         "B": 13292.2,
         "C": 2351.7
       }
+    },
+    {
+      "t": 419,
+      "strategy": 35378.69,
+      "hold": 17686.6,
+      "dec": {
+        "A": 0.078,
+        "B": 0.081,
+        "C": 1.0
+      },
+      "money": 13584.7,
+      "value": {
+        "A": 5899.2,
+        "B": 13319.8,
+        "C": 2575.0
+      }
     }
   ],
   "note": "decision at tick i uses prices up to i-1, executed at price i"
