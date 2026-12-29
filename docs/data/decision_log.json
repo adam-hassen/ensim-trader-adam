@@ -1278,5 +1278,21 @@
       "B": 1037.8,
       "C": 1731.0
     }
+  },
+  {
+    "timestamp": "2026-12-29T10:24:56Z",
+    "t": 480,
+    "decision": {
+      "A": 0.074,
+      "B": -0.613,
+      "C": -0.033
+    },
+    "reason": "A: prix 5.035, 5.7% au-dessus de sa valeur normale, cycle de 47 ticks: +3.6% attendu -> achat +0.07 | B: prix 14.165, 6.9% au-dessus de sa valeur normale, cycle de 99 ticks: -2.7% attendu -> vente -0.61 | C: prix 0.644, 12.3% en dessous de sa valeur normale, cycle de 24 ticks: -12.3% attendu -> vente -0.03",
+    "money": 2740.45,
+    "units": {
+      "A": 938.0,
+      "B": 999.1,
+      "C": 1711.6
+    }
   }
 ]
