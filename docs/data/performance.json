@@ -948,5 +948,15 @@
     "random_trader": 20324.02,
     "random_buyer": 20335.52,
     "random_seller": 18005.8
+  },
+  {
+    "timestamp": "2027-01-02T14:45:24Z",
+    "t": 495,
+    "rank": 13,
+    "n_traders": 23,
+    "me": 22447.89,
+    "random_trader": 20190.88,
+    "random_buyer": 20220.45,
+    "random_seller": 18005.8
   }
 ]
